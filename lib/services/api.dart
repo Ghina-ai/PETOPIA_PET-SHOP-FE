@@ -6,7 +6,8 @@ import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiServices {
-  static const String _baseUrl = "https://3zp10c66-5000.asse.devtunnels.ms/api/v1";
+  static const String _baseUrl =
+      "https://3zp10c66-5000.asse.devtunnels.ms/api/v1";
   static const String _tokenKey = "token-flutter";
 
   // MENYIMPAN TOKEN
@@ -272,9 +273,30 @@ class ApiServices {
 
     final response = await http.Response.fromStream(streamedResponse);
 
-    debugPrint('UPDATE STATUS: ${response.statusCode}');
-    debugPrint('UPDATE BODY: ${response.body}');
-
     return _handleResponse(response);
+  }
+
+  // PEMBAYARAN DP
+  static Future<Map<String, dynamic>> createPaymentDP(int bookingId) async {
+    final response = await post('/payment/$bookingId/dp', {});
+
+    if (response is Map) {
+      return Map<String, dynamic>.from(response);
+    }
+
+    throw Exception('Respons pembayaran DP tidak valid');
+  }
+
+  // PEMBAYARAN PELUNASAN
+  static Future<Map<String, dynamic>> createPaymentPelunasan(
+    int bookingId,
+  ) async {
+    final response = await post('/payment/$bookingId/pelunasan', {});
+
+    if (response is Map) {
+      return Map<String, dynamic>.from(response);
+    }
+
+    throw Exception('Respons pembayaran pelunasan tidak valid');
   }
 }

@@ -1,3 +1,6 @@
+import 'package:fe/pages/cart.dart';
+import 'package:fe/pages/grooming.dart';
+import 'package:fe/pages/pets.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salomon_bottom_bar/salomon_bottom_bar.dart';
@@ -54,9 +57,9 @@ class _MainNavigationState extends State<MainNavigation> {
       case 3: // USER
         return const [
           Homepage(),
-          NavigationPlaceholder(title: 'Grooming'),
-          NavigationPlaceholder(title: 'Tambah Hewan'),
-          NavigationPlaceholder(title: 'Keranjang'),
+          GroomingPage(),
+          TambahHewanPage(),
+          CartPage(),
           NavigationPlaceholder(title: 'Profile'),
         ];
 
@@ -177,7 +180,7 @@ class _MainNavigationState extends State<MainNavigation> {
             currentIndex = index;
           });
         },
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFFFFAF6),
         selectedItemColor: primaryColor,
         unselectedItemColor: Colors.grey,
         selectedColorOpacity: 0.12,
