@@ -1,6 +1,7 @@
 import 'package:fe/pages/cart.dart';
 import 'package:fe/pages/grooming.dart';
 import 'package:fe/pages/pets.dart';
+import 'package:fe/pages/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salomon_bottom_bar/salomon_bottom_bar.dart';
@@ -60,7 +61,7 @@ class _MainNavigationState extends State<MainNavigation> {
           GroomingPage(),
           TambahHewanPage(),
           CartPage(),
-          NavigationPlaceholder(title: 'Profile'),
+          ProfilePage(),       
         ];
 
       default:

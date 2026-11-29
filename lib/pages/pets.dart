@@ -145,17 +145,31 @@ class _TambahHewanPageState extends State<TambahHewanPage> {
       if (!mounted) return;
 
       if (response is Map && response['success'] == true) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Pet successfully added!'),
-            backgroundColor: Colors.green,
-          ),
-        );
+      nameController.clear();
+      typeController.clear();
+      breedController.clear();
+      ageController.clear();
+      weightController.clear();
+      notesController.clear();
 
-        Navigator.pop(context, true);
-      } else {
-        throw Exception('Failed to save pet data');
-      }
+      setState(() {
+        selectedGender = null;
+        imageBytes = null;
+        imageName = null;
+      });
+
+      _formKey.currentState!.reset();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pet successfully added!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else {
+      throw Exception('Failed to save pet data');
+    }
+     
     } catch (e) {
       if (!mounted) return;
 

@@ -212,6 +212,34 @@ class ApiServices {
     throw Exception("User ID tidak ditemukan");
   }
 
+  // MENGAMBIL DATA USER DARI TOKEN
+  static Future<Map<String, dynamic>> getUserFromToken() async {
+    final token = await getToken();
+
+    if (token == null) {
+      throw Exception("Token tidak ditemukan. Silakan login.");
+    }
+
+    final parts = token.split('.');
+
+    if (parts.length != 3) {
+      throw Exception("Format token tidak valid");
+    }
+
+    final payload = jsonDecode(
+      utf8.decode(
+        base64Url.decode(base64Url.normalize(parts[1])),
+      ),
+    );
+
+    return {
+      'id': payload['id'],
+      'username': payload['username'],
+      'email': payload['email'],
+      'roleId': payload['roleId'],
+    };
+  }
+
   // UPDATE IMAGE (OPSIONAL)
   static Future<dynamic> updateImage(
     String endpoint,
