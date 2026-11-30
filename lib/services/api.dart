@@ -6,7 +6,8 @@ import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiServices {
-  static const String _baseUrl = "https://3zp10c66-5000.asse.devtunnels.ms/api/v1";
+  static const String _baseUrl =
+      "https://3zp10c66-5000.asse.devtunnels.ms/api/v1";
   static const String _tokenKey = "token-flutter";
 
   // MENYIMPAN TOKEN
@@ -211,6 +212,34 @@ class ApiServices {
     throw Exception("User ID tidak ditemukan");
   }
 
+  // MENGAMBIL DATA USER DARI TOKEN
+  static Future<Map<String, dynamic>> getUserFromToken() async {
+    final token = await getToken();
+
+    if (token == null) {
+      throw Exception("Token tidak ditemukan. Silakan login.");
+    }
+
+    final parts = token.split('.');
+
+    if (parts.length != 3) {
+      throw Exception("Format token tidak valid");
+    }
+
+    final payload = jsonDecode(
+      utf8.decode(
+        base64Url.decode(base64Url.normalize(parts[1])),
+      ),
+    );
+
+    return {
+      'id': payload['id'],
+      'username': payload['username'],
+      'email': payload['email'],
+      'roleId': payload['roleId'],
+    };
+  }
+
   // UPDATE IMAGE (OPSIONAL)
   static Future<dynamic> updateImage(
     String endpoint,
@@ -272,9 +301,30 @@ class ApiServices {
 
     final response = await http.Response.fromStream(streamedResponse);
 
-    debugPrint('UPDATE STATUS: ${response.statusCode}');
-    debugPrint('UPDATE BODY: ${response.body}');
-
     return _handleResponse(response);
+  }
+
+  // PEMBAYARAN DP
+  static Future<Map<String, dynamic>> createPaymentDP(int bookingId) async {
+    final response = await post('/payment/$bookingId/dp', {});
+
+    if (response is Map) {
+      return Map<String, dynamic>.from(response);
+    }
+
+    throw Exception('Respons pembayaran DP tidak valid');
+  }
+
+  // PEMBAYARAN PELUNASAN
+  static Future<Map<String, dynamic>> createPaymentPelunasan(
+    int bookingId,
+  ) async {
+    final response = await post('/payment/$bookingId/pelunasan', {});
+
+    if (response is Map) {
+      return Map<String, dynamic>.from(response);
+    }
+
+    throw Exception('Respons pembayaran pelunasan tidak valid');
   }
 }

@@ -1,3 +1,6 @@
+import 'package:fe/pages/cart.dart';
+import 'package:fe/pages/grooming.dart';
+import 'package:fe/pages/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salomon_bottom_bar/salomon_bottom_bar.dart';
@@ -54,10 +57,9 @@ class _MainNavigationState extends State<MainNavigation> {
       case 3: // USER
         return const [
           Homepage(),
-          NavigationPlaceholder(title: 'Grooming'),
-          NavigationPlaceholder(title: 'Tambah Hewan'),
-          NavigationPlaceholder(title: 'Keranjang'),
-          NavigationPlaceholder(title: 'Profile'),
+          GroomingPage(),
+          CartPage(),
+          ProfilePage(),       
         ];
 
       default:
@@ -78,7 +80,7 @@ class _MainNavigationState extends State<MainNavigation> {
           ),
           SalomonBottomBarItem(
             icon: const Icon(Icons.add_box_outlined),
-            title: const Text('Produk'),
+            title: const Text('Product'),
             selectedColor: primaryColor,
           ),
           SalomonBottomBarItem(
@@ -131,12 +133,12 @@ class _MainNavigationState extends State<MainNavigation> {
           ),
           SalomonBottomBarItem(
             icon: const Icon(Icons.add_circle_outline),
-            title: const Text('Hewan'),
+            title: const Text('Pets'),
             selectedColor: primaryColor,
           ),
           SalomonBottomBarItem(
             icon: const Icon(Icons.shopping_cart_outlined),
-            title: const Text('Keranjang'),
+            title: const Text('Cart'),
             selectedColor: primaryColor,
           ),
           SalomonBottomBarItem(
@@ -177,7 +179,7 @@ class _MainNavigationState extends State<MainNavigation> {
             currentIndex = index;
           });
         },
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFFFFAF6),
         selectedItemColor: primaryColor,
         unselectedItemColor: Colors.grey,
         selectedColorOpacity: 0.12,

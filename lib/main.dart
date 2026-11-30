@@ -25,7 +25,7 @@ class PetopiaApp extends StatelessWidget {
       initialRoute: '/',
       routes: {
         '/': (context) => const SplashScreen(), 
-        '/main': (context) => const MainNavigation(),       
+        '/main': (context) => const MainNavigation(),  
         '/login': (context) => const SignInPage(),
         '/register': (context) => const SignUpPage(),
         '/home': (context) => const Homepage(),
