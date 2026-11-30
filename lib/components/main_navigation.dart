@@ -82,7 +82,7 @@ class _MainNavigationState extends State<MainNavigation> {
           ),
           SalomonBottomBarItem(
             icon: const Icon(Icons.add_box_outlined),
-            title: const Text('Produk'),
+            title: const Text('Product'),
             selectedColor: primaryColor,
           ),
           SalomonBottomBarItem(
@@ -135,12 +135,12 @@ class _MainNavigationState extends State<MainNavigation> {
           ),
           SalomonBottomBarItem(
             icon: const Icon(Icons.add_circle_outline),
-            title: const Text('Hewan'),
+            title: const Text('Pets'),
             selectedColor: primaryColor,
           ),
           SalomonBottomBarItem(
             icon: const Icon(Icons.shopping_cart_outlined),
-            title: const Text('Keranjang'),
+            title: const Text('Cart'),
             selectedColor: primaryColor,
           ),
           SalomonBottomBarItem(
