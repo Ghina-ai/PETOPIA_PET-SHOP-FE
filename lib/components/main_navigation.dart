@@ -1,3 +1,4 @@
+import 'package:fe/pages/User_homepage.dart';
 import 'package:fe/pages/cart.dart';
 import 'package:fe/pages/grooming.dart';
 import 'package:fe/pages/pets.dart';
@@ -6,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salomon_bottom_bar/salomon_bottom_bar.dart';
 
-import '../pages/homepage.dart';
+import '../pages/Admin_homepage.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -41,8 +42,7 @@ class _MainNavigationState extends State<MainNavigation> {
     switch (roleId) {
       case 1: // ADMIN
         return const [
-          NavigationPlaceholder(title: 'Home Admin'),
-          NavigationPlaceholder(title: 'Tambah Produk'),
+          AdminHomepage(),
           NavigationPlaceholder(title: 'Layanan Grooming'),
           NavigationPlaceholder(title: 'Tambah Grooming'),
           NavigationPlaceholder(title: 'Profile'),
@@ -57,7 +57,7 @@ class _MainNavigationState extends State<MainNavigation> {
 
       case 3: // USER
         return const [
-          Homepage(),
+          UserHomepage(),
           GroomingPage(),
           TambahHewanPage(),
           CartPage(),
@@ -78,11 +78,6 @@ class _MainNavigationState extends State<MainNavigation> {
           SalomonBottomBarItem(
             icon: const Icon(Icons.home_outlined),
             title: const Text('Home'),
-            selectedColor: primaryColor,
-          ),
-          SalomonBottomBarItem(
-            icon: const Icon(Icons.add_box_outlined),
-            title: const Text('Product'),
             selectedColor: primaryColor,
           ),
           SalomonBottomBarItem(
