@@ -76,11 +76,13 @@ flutter:
     - assets/splassscreen/Scavenger Hunt.jpg 
     - assets/splassscreen/토끼.jpg
     - assets/splassscreen/golden.jpg
+    - assets/splassscreen/Kucing_splasshscreen.png
     - assets/category/food.jpg 
     - assets/category/Anna Averianova - Pet & Product Photographer _ Outdoor Lifestyle & Brand Visuals in Podgorica, Montenegro.jpg 
     - assets/category/download (76).jpg 
     - assets/category/Kit Banho A Seco Hidratante E Limpa Patas, Orelhas e Lágrimas.jpg 
     - assets/category/Lovely Pets.jpg
+    - assets/grooming/download__72_-removebg-preview.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

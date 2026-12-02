@@ -1,3 +1,4 @@
+import 'package:fe/pages/updateprofile.dart';
 import 'package:fe/services/api.dart';
 import 'package:flutter/material.dart';
 
@@ -25,7 +26,7 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void initState() {
     super.initState();
-    userFuture = ApiServices.getUserFromToken();
+    userFuture = ApiServices.getProfile();
     petsFuture = getMyPets();
     transactionsFuture = getTransactions();
   }
@@ -100,7 +101,31 @@ class _ProfilePageState extends State<ProfilePage> {
                       color: Colors.white,
                       border: Border.all(color: Colors.white, width: 4),
                     ),
-                    child: const Icon(Icons.person, size: 65, color: orange),
+                    clipBehavior: Clip.antiAlias,
+                    child: FutureBuilder<Map<String, dynamic>>(
+                      future: userFuture,
+                      builder: (context, snapshot) {
+                        final image = snapshot.data?['image']?.toString() ?? '';
+
+                        if (image.isNotEmpty) {
+                          return Image.network(
+                            image,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(
+                              Icons.person,
+                              size: 65,
+                              color: orange,
+                            ),
+                          );
+                        }
+
+                        return const Icon(
+                          Icons.person,
+                          size: 65,
+                          color: orange,
+                        );
+                      },
+                    ),
                   ),
 
                   const SizedBox(height: 12),
@@ -144,8 +169,41 @@ class _ProfilePageState extends State<ProfilePage> {
                   const SizedBox(height: 15),
 
                   OutlinedButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    onPressed: () async {
+                      try {
+                        final user = await userFuture;
+
+                        if (!context.mounted) return;
+
+                        final updatedUser = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => EditProfilePage(user: user),
+                          ),
+                        );
+
+                        if (!context.mounted) return;
+
+                        if (updatedUser != null) {
+                          setState(() {
+                            userFuture = ApiServices.getProfile();
+                          });
+                        }
+                      } catch (e) {
+                        if (!context.mounted) return;
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Failed to open edit profile: $e'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      size: 16,
+                    ),
                     label: const Text('Edit Profile'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: brown,

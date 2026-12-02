@@ -304,6 +304,37 @@ class ApiServices {
     return _handleResponse(response);
   }
 
+  // GET PROFILE TERBARU
+static Future<Map<String, dynamic>> getProfile() async {
+  final response = await get('/users/profile');
+
+  if (response is Map && response['success'] == true) {
+    return Map<String, dynamic>.from(response['data']);
+  }
+
+  throw Exception('Gagal mengambil data profile');
+}
+
+  // UPDATE PROFILE
+  static Future<Map<String, dynamic>> updateProfile({
+    required String username,
+    Uint8List? imageBytes,
+    String? imageName,
+  }) async {
+    final response = await updateImage(
+      '/users/profile',
+      {'username': username},
+      imageBytes: imageBytes,
+      imageName: imageName,
+    );
+
+    if (response is Map && response['success'] == true) {
+      return Map<String, dynamic>.from(response['data']);
+    }
+
+    throw Exception('Gagal memperbarui profile');
+  }
+
   // PEMBAYARAN DP
   static Future<Map<String, dynamic>> createPaymentDP(int bookingId) async {
     final response = await post('/payment/$bookingId/dp', {});
