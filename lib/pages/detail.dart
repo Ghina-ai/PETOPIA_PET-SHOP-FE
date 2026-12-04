@@ -1,43 +1,73 @@
+import 'package:fe/pages/Editproduct.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class ProductDetailPage extends StatelessWidget {
+class ProductDetailPage extends StatefulWidget {
   final Map<String, dynamic> product;
   final ValueChanged<Map<String, dynamic>>? onAddToCart;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   const ProductDetailPage({
     super.key,
     required this.product,
     this.onAddToCart,
+    this.onEdit,
+    this.onDelete,
   });
 
+  @override
+  State<ProductDetailPage> createState() => _ProductDetailPageState();
+}
+
+class _ProductDetailPageState extends State<ProductDetailPage> {
   static const Color orange = Color(0xFFF28C52);
-  static const Color peach = Color(0xFFFFE1CC);
   static const Color brown = Color(0xFF754326);
-  static const Color background = Color(0xFFFFFAF6);
+  static const Color background = Color.fromARGB(255, 255, 255, 255);
+
+  bool isAdmin = false;
+
+  @override
+  void initState() {
+    super.initState();
+    checkRole();
+  }
+
+  Future<void> checkRole() async {
+    final prefs = await SharedPreferences.getInstance();
+    final roleId = prefs.getInt('roleId');
+
+    if (!mounted) return;
+
+    setState(() {
+      isAdmin = roleId == 1;
+    });
+  }
 
   String get productName {
-    return product['name']?.toString() ??
-        product['product_name']?.toString() ??
-        product['title']?.toString() ??
+    return widget.product['name']?.toString() ??
+        widget.product['product_name']?.toString() ??
+        widget.product['title']?.toString() ??
         'Product';
   }
 
   String get productDescription {
-    return product['description']?.toString() ?? 'No description available.';
+    return widget.product['description']?.toString() ??
+        'No description available.';
   }
 
   String get productImage {
-    return product['image']?.toString() ??
-        product['image_url']?.toString() ??
+    return widget.product['image']?.toString() ??
+        widget.product['image_url']?.toString() ??
         '';
   }
 
   double get productPrice {
-    return double.tryParse(product['price']?.toString() ?? '0') ?? 0;
+    return double.tryParse(widget.product['price']?.toString() ?? '0') ?? 0;
   }
 
   int get productStock {
-    return int.tryParse(product['stock']?.toString() ?? '0') ?? 0;
+    return int.tryParse(widget.product['stock']?.toString() ?? '0') ?? 0;
   }
 
   String formatRupiah(num value) {
@@ -45,7 +75,111 @@ class ProductDetailPage extends StatelessWidget {
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (match) => '.',
     );
+
     return 'Rp $formatted';
+  }
+
+  // ADMIN MENU
+  Future<void> showProductMenu(String value) async {
+    if (value == 'edit') {
+      final result = await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => EditProductPage(
+            product: widget.product,
+          ),
+        ),
+      );
+
+      if (result == true && mounted) {
+        Navigator.pop(context, true);
+      }
+    } else if (value == 'delete') {
+      await confirmDelete();
+    }
+  }
+
+  // CONFIRM DELETE
+  Future<void> confirmDelete() async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            'Delete Product?',
+            style: TextStyle(
+              color: brown,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: Text(
+            'Are you sure you want to delete "$productName"?',
+            style: const TextStyle(color: Colors.black54),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: brown),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (result == true && mounted) {
+      if (widget.onDelete != null) {
+        widget.onDelete!();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Delete Product is not connected yet.'),
+          ),
+        );
+      }
+    }
+  }
+
+  // BACK BUTTON
+  Widget _circleButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.white.withOpacity(0.85),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 42,
+          height: 42,
+          child: Icon(
+            icon,
+            color: brown,
+            size: 22,
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -55,14 +189,14 @@ class ProductDetailPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            // PRODUCT IMAGE SECTION
+            // PRODUCT IMAGE
             Expanded(
               flex: 5,
               child: Stack(
                 children: [
                   Container(
                     width: double.infinity,
-                    color: const Color.fromARGB(255, 255, 255, 255),
+                    color: Colors.white,
                     child: productImage.isNotEmpty
                         ? Image.network(
                             productImage,
@@ -91,6 +225,60 @@ class ProductDetailPage extends StatelessWidget {
                       onTap: () => Navigator.pop(context),
                     ),
                   ),
+
+                  // ADMIN MENU
+                  if (isAdmin)
+                    Positioned(
+                      top: 15,
+                      right: 15,
+                      child: Material(
+                        color: Colors.white.withOpacity(0.9),
+                        shape: const CircleBorder(),
+                        child: PopupMenuButton<String>(
+                          icon: const Icon(
+                            Icons.more_vert,
+                            color: brown,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          onSelected: showProductMenu,
+                          itemBuilder: (context) => [
+                            const PopupMenuItem(
+                              value: 'edit',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.edit_outlined,
+                                    color: brown,
+                                    size: 20,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text('Edit Product'),
+                                ],
+                              ),
+                            ),
+                            const PopupMenuItem(
+                              value: 'delete',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.delete_outline,
+                                    color: Colors.red,
+                                    size: 20,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text(
+                                    'Delete Product',
+                                    style: TextStyle(color: Colors.red),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -110,7 +298,6 @@ class ProductDetailPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // NAME
                     Text(
                       productName,
                       style: const TextStyle(
@@ -122,10 +309,13 @@ class ProductDetailPage extends StatelessWidget {
 
                     const SizedBox(height: 6),
 
-                    // RATING
                     const Row(
                       children: [
-                        Icon(Icons.star, color: Color(0xFFFFB800), size: 17),
+                        Icon(
+                          Icons.star,
+                          color: Color(0xFFFFB800),
+                          size: 17,
+                        ),
                         SizedBox(width: 4),
                         Text(
                           '4.8',
@@ -148,7 +338,6 @@ class ProductDetailPage extends StatelessWidget {
 
                     const SizedBox(height: 12),
 
-                    // PRICE
                     Text(
                       formatRupiah(productPrice),
                       style: const TextStyle(
@@ -160,7 +349,6 @@ class ProductDetailPage extends StatelessWidget {
 
                     const SizedBox(height: 14),
 
-                    // STOCK
                     Row(
                       children: [
                         const Icon(
@@ -204,12 +392,9 @@ class ProductDetailPage extends StatelessWidget {
                     ),
 
                     const SizedBox(height: 20),
-
                     const Divider(color: Color(0xFFEEEEEE)),
-
                     const SizedBox(height: 12),
 
-                    // DESCRIPTION
                     const Text(
                       'Description',
                       style: TextStyle(
@@ -234,72 +419,52 @@ class ProductDetailPage extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 15),
-
-                    // ADD TO CART BUTTON
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton.icon(
-                        onPressed: productStock > 0
-                            ? () {
-                                if (onAddToCart != null) {
-                                  onAddToCart!(product);
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Add to cart is not connected yet.',
+                    // ADD TO CART - USER ONLY
+                    if (!isAdmin) ...[
+                      const SizedBox(height: 15),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: ElevatedButton.icon(
+                          onPressed: productStock > 0
+                              ? () {
+                                  if (widget.onAddToCart != null) {
+                                    widget.onAddToCart!(widget.product);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Add to cart is not connected yet.',
+                                        ),
                                       ),
-                                    ),
-                                  );
+                                    );
+                                  }
                                 }
-                              }
-                            : null,
-                        icon: const Icon(Icons.shopping_cart_outlined),
-                        label: Text(
-                          productStock > 0 ? 'Add to Cart' : 'Out of Stock',
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: orange,
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor: Colors.grey.shade300,
-                          disabledForegroundColor: Colors.grey,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
+                              : null,
+                          icon: const Icon(Icons.shopping_cart_outlined),
+                          label: Text(
+                            productStock > 0
+                                ? 'Add to Cart'
+                                : 'Out of Stock',
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: orange,
+                            foregroundColor: Colors.white,
+                            disabledBackgroundColor: Colors.grey.shade300,
+                            disabledForegroundColor: Colors.grey,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _circleButton({
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.white.withOpacity(0.85),
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: 42,
-          height: 42,
-          child: Icon(
-            icon,
-            color: brown,
-            size: 22,
-          ),
         ),
       ),
     );

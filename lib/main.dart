@@ -1,4 +1,3 @@
-import 'package:fe/pages/payment.dart';
 import 'package:fe/pages/splasshscreen.dart';
 import 'package:flutter/material.dart';
 import 'components/main_navigation.dart';
@@ -26,7 +25,6 @@ class PetopiaApp extends StatelessWidget {
       routes: {
         '/': (context) => const SplashScreen(), 
         '/main': (context) => const MainNavigation(),  
-        '/payment-test': (context) => const PaymentTestPage(),     
         '/login': (context) => const SignInPage(),
         '/register': (context) => const SignUpPage(),
       },

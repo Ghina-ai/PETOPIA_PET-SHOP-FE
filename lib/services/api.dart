@@ -358,4 +358,42 @@ static Future<Map<String, dynamic>> getProfile() async {
 
     throw Exception('Respons pembayaran pelunasan tidak valid');
   }
+
+  // CREATE BOOKING GROOMING
+  static Future<Map<String, dynamic>> createBooking({
+    required int petId,
+    required int layanan,
+    required String bookingDate,
+    String? notes,
+  }) async {
+    final response = await post('/booking', {
+      'petId': petId,
+      'layanan': layanan,
+      'bookingDate': bookingDate,
+      'notes': notes,
+    });
+
+    if (response is Map && response['success'] == true) {
+      return Map<String, dynamic>.from(response['data']);
+    }
+
+    throw Exception(
+      response is Map
+          ? response['message'] ?? 'Gagal membuat booking'
+          : 'Respons booking tidak valid',
+    );
+  }
+
+  // PEMBAYARAN FULL 100%
+  static Future<Map<String, dynamic>> createPaymentFull(
+    int bookingId,
+  ) async {
+    final response = await post('/payment/$bookingId/full', {});
+
+    if (response is Map) {
+      return Map<String, dynamic>.from(response);
+    }
+
+    throw Exception('Respons pembayaran Full tidak valid');
+  }
 }
