@@ -1,14 +1,17 @@
+import 'package:fe/pages/Editgrooming.dart';
 import 'package:fe/pages/booking.dart';
 import 'package:flutter/material.dart';
 
 class GroomingDetailPage extends StatefulWidget {
   final Map<String, dynamic> service;
   final VoidCallback? onBook;
+  final bool isAdmin;
 
   const GroomingDetailPage({
     super.key,
     required this.service,
     this.onBook,
+    this.isAdmin = false,
   });
 
   @override
@@ -21,7 +24,6 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
   static const Color cream = Color(0xFFFFFAF6);
   static const Color border = Color(0xFFF0E3D8);
 
-  // SERVICE DATA
   String get serviceName =>
       widget.service['name']?.toString() ?? 'Grooming Service';
 
@@ -40,7 +42,6 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
   bool get isAvailable =>
       widget.service['status']?.toString().toLowerCase() == 'available';
 
-  // GET TREATMENTS FROM DATABASE
   List<String> get serviceTreatments {
     final data = widget.service['treatments'];
 
@@ -50,19 +51,15 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
 
     return data
         .toString()
-        .split(RegExp(r'\r?\n'))
+        .split(RegExp(r'(?<=\.)\s+'))
         .map((item) => item.trim())
         .where((item) => item.isNotEmpty)
-        .map(
-          (item) => item.replaceFirst(
-            RegExp(r'^\d+[\.\)]\s*'),
-            '',
-          ),
-        )
+        .map((item) {
+          return item.replaceFirst(RegExp(r'^\d+[\.\)]\s*'), '');
+        })
         .toList();
   }
 
-  // FORMAT PRICE
   String formatRupiah(num value) {
     final formatted = value.toInt().toString().replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
@@ -72,13 +69,76 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
     return 'Rp $formatted';
   }
 
+  // MENU EDIT DAN DELETE
+  Future<void> handleMenuAction(String value) async {
+    if (value == 'edit') {
+      final result = await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => EditGroomingPage(service: widget.service),
+        ),
+      );
+
+      if (!mounted) return;
+
+      if (result == true) {
+        Navigator.pop(context, true);
+      }
+    } else if (value == 'delete') {
+      showDeleteConfirmation();
+    }
+  }
+
+  // KONFIRMASI HAPUS
+  void showDeleteConfirmation() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          title: const Text(
+            'Delete Grooming Service?',
+            style: TextStyle(color: brown, fontWeight: FontWeight.bold),
+          ),
+          content: Text(
+            'Are you sure you want to delete $serviceName?',
+            style: const TextStyle(color: Colors.black54),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Cancel', style: TextStyle(color: brown)),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Delete API has not been connected yet.'),
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 255, 255, 255),
+      backgroundColor: Colors.white,
       body: Column(
         children: [
-          // HEADER IMAGE - TETAP DI ATAS
+          // HEADER IMAGE
           SizedBox(
             height: 260,
             width: double.infinity,
@@ -108,29 +168,85 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
                         ),
                 ),
 
+                // BACK BUTTON
                 Positioned(
-                  top: MediaQuery.of(context).padding.top + 12,
+                  top: MediaQuery.of(context).padding.top + 30,
                   left: 20,
-                  child: _squareButton(
-                    icon: Icons.arrow_back_ios_new_rounded,
-                    onTap: () => Navigator.pop(context),
+                  child: IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: Color.fromARGB(255, 0, 0, 0),
+                      size: 23,
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
                   ),
                 ),
+
+                // THREE DOTS - ADMIN ONLY
+                if (widget.isAdmin)
+                  Positioned(
+                    top: MediaQuery.of(context).padding.top + 12,
+                    right: 20,
+                    child: Container(
+                      child: PopupMenuButton<String>(
+                        icon: const Icon(
+                          Icons.more_vert,
+                          color: Color.fromARGB(255, 0, 0, 0),
+                          size: 24,
+                        ),
+                        tooltip: 'More options',
+                        onSelected: handleMenuAction,
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(
+                            value: 'edit',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.edit_outlined,
+                                  color: brown,
+                                  size: 20,
+                                ),
+                                SizedBox(width: 10),
+                                Text('Edit Service'),
+                              ],
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.red,
+                                  size: 20,
+                                ),
+                                SizedBox(width: 10),
+                                Text(
+                                  'Delete Service',
+                                  style: TextStyle(color: Colors.red),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
 
-          // WHITE CONTENT CARD - SCROLLABLE
+          // WHITE CONTENT CARD
           Expanded(
             child: Transform.translate(
               offset: const Offset(0, -22),
               child: Container(
                 width: double.infinity,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(30),
-                  ),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
                 ),
                 child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(
@@ -168,7 +284,9 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: isAvailable ? Colors.green : Colors.red,
+                                  color: isAvailable
+                                      ? Colors.green
+                                      : Colors.red,
                                   letterSpacing: 0.5,
                                 ),
                               ),
@@ -231,14 +349,55 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
                                   ),
                                 )
                               : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    for (int i = 0;
-                                        i < serviceTreatments.length;
-                                        i++)
-                                      _treatmentItem(
-                                        serviceTreatments[i],
-                                        isLast:
-                                            i == serviceTreatments.length - 1,
+                                    for (
+                                      int i = 0;
+                                      i < serviceTreatments.length;
+                                      i++
+                                    )
+                                      Padding(
+                                        padding: EdgeInsets.only(
+                                          bottom:
+                                              i == serviceTreatments.length - 1
+                                              ? 0
+                                              : 14,
+                                        ),
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Container(
+                                              width: 25,
+                                              height: 25,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                color: orange.withOpacity(0.15),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              child: Text(
+                                                '${i + 1}',
+                                                style: const TextStyle(
+                                                  color: orange,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Text(
+                                                serviceTreatments[i],
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                  height: 1.5,
+                                                  color: brown,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                   ],
                                 ),
@@ -253,8 +412,7 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
         ],
       ),
 
-
-      // FIXED BOTTOM BOOKING BAR
+      // BOTTOM BOOKING BAR
       bottomNavigationBar: Container(
         padding: EdgeInsets.fromLTRB(
           20,
@@ -264,9 +422,7 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
         ),
         decoration: const BoxDecoration(
           color: Colors.white,
-          border: Border(
-            top: BorderSide(color: border),
-          ),
+          border: Border(top: BorderSide(color: border)),
         ),
         child: Row(
           children: [
@@ -277,10 +433,7 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
                 children: [
                   const Text(
                     'Total Price',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.black54,
-                    ),
+                    style: TextStyle(fontSize: 11, color: Colors.black54),
                   ),
                   const SizedBox(height: 3),
                   Text(
@@ -302,18 +455,17 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
               child: SizedBox(
                 height: 53,
                 child: ElevatedButton(
-                  onPressed: isAvailable
-                  ? () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => BookingPage(
-                            service: widget.service,
-                          ),
-                        ),
-                      );
-                    }
-                  : null,
+                  onPressed: !widget.isAdmin && isAvailable
+                      ? () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  BookingPage(service: widget.service),
+                            ),
+                          );
+                        }
+                      : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: brown,
                     foregroundColor: Colors.white,
@@ -321,9 +473,9 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
                     elevation: 0,
                     shape: const StadiumBorder(),
                   ),
-                  child: const Text(
-                    'Booking',
-                    style: TextStyle(
+                  child: Text(
+                    widget.isAdmin ? 'Admin View' : 'Booking',
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
@@ -338,58 +490,21 @@ class _GroomingDetailPageState extends State<GroomingDetailPage> {
   }
 
   // TREATMENT ITEM
-  Widget _treatmentItem(
-    String title, {
-    bool isLast = false,
-  }) {
+  Widget _treatmentItem(String title, {bool isLast = false}) {
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: isLast ? 0 : 15,
-      ),
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 15),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.check_circle_rounded,
-            color: orange,
-            size: 20,
-          ),
+          const Icon(Icons.check_circle_rounded, color: orange, size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                fontSize: 13,
-                height: 1.5,
-                color: brown,
-              ),
+              style: const TextStyle(fontSize: 13, height: 1.5, color: brown),
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  // BACK BUTTON
-  Widget _squareButton({
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: const SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
-            color: brown,
-          ),
-        ),
       ),
     );
   }

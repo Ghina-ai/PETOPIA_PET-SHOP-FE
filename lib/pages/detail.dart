@@ -23,7 +23,7 @@ class ProductDetailPage extends StatefulWidget {
 class _ProductDetailPageState extends State<ProductDetailPage> {
   static const Color orange = Color(0xFFF28C52);
   static const Color brown = Color(0xFF754326);
-  static const Color background = Color.fromARGB(255, 255, 255, 255);
+  static const Color background = Colors.white;
 
   bool isAdmin = false;
 
@@ -49,6 +49,26 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         widget.product['product_name']?.toString() ??
         widget.product['title']?.toString() ??
         'Product';
+  }
+
+  // PRODUCT CATEGORY
+  String get productCategory {
+    final product = widget.product;
+
+    dynamic category = product['category'] ??
+        product['categoryName'] ??
+        product['category_name'] ??
+        product['category_name'];
+
+    if (category is Map) {
+      category = category['name'] ??
+          category['category_name'] ??
+          category['title'];
+    }
+
+    final result = category?.toString().trim() ?? '';
+
+    return result.isNotEmpty ? result : '';
   }
 
   String get productDescription {
@@ -298,6 +318,26 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // CATEGORY LABEL
+                    if (productCategory.isNotEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 5,
+                        ),
+                        child: Text(
+                          productCategory,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Color.fromARGB(255, 159, 159, 159),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 9),
+                    ],
+
+                    // PRODUCT NAME
                     Text(
                       productName,
                       style: const TextStyle(

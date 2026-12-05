@@ -1,3 +1,5 @@
+import 'package:fe/pages/Admin_grooming.dart';
+import 'package:fe/pages/Admin_profile.dart';
 import 'package:fe/pages/User_homepage.dart';
 import 'package:fe/pages/cart.dart';
 import 'package:fe/pages/grooming.dart';
@@ -43,9 +45,9 @@ class _MainNavigationState extends State<MainNavigation> {
       case 1: // ADMIN
         return const [
           AdminHomepage(),
-          NavigationPlaceholder(title: 'Layanan Grooming'),
+          AdminGroomingPage(),
           NavigationPlaceholder(title: 'Tambah Grooming'),
-          NavigationPlaceholder(title: 'Profile'),
+          AdminProfilePage(),
         ];
 
       case 2: // KARYAWAN

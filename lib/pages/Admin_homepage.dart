@@ -21,6 +21,10 @@ class _AdminHomepageState extends State<AdminHomepage> {
   bool isLoadingProducts = true;
   List<Map<String, dynamic>> products = [];
 
+  // DATA GROOMING UNTUK REKAP
+  bool isLoadingGrooming = true;
+  List<Map<String, dynamic>> groomingServices = [];
+
   final Color orange = const Color(0xFFF28C52);
   final Color brown = const Color(0xFF754326);
   final Color background = const Color.fromARGB(255, 255, 255, 255);
@@ -28,10 +32,9 @@ class _AdminHomepageState extends State<AdminHomepage> {
   // FOTO KATEGORI MANUAL
   final Map<String, String> categoryImages = {
     'food': 'assets/category/food.jpg',
-    'care':'assets/category/Kit Banho A Seco Hidratante E Limpa Patas, Orelhas e Lágrimas.jpg',
+    'care': 'assets/category/Kit Banho A Seco Hidratante E Limpa Patas, Orelhas e Lágrimas.jpg',
     'accessories': 'assets/category/download (76).jpg',
-    'toys':
-'assets/category/Anna Averianova - Pet & Product Photographer _ Outdoor Lifestyle & Brand Visuals in Podgorica, Montenegro.jpg',
+    'toys': 'assets/category/Anna Averianova - Pet & Product Photographer _ Outdoor Lifestyle & Brand Visuals in Podgorica, Montenegro.jpg',
     'equipment': 'assets/category/Lovely Pets.jpg',
   };
 
@@ -40,6 +43,7 @@ class _AdminHomepageState extends State<AdminHomepage> {
     super.initState();
     fetchCategories();
     fetchProducts();
+    fetchGroomingServices();
   }
 
   // GET CATEGORIES
@@ -114,6 +118,117 @@ class _AdminHomepageState extends State<AdminHomepage> {
         products = [];
       });
     }
+  }
+
+  // GET GROOMING SERVICES UNTUK REKAP
+  Future<void> fetchGroomingServices() async {
+    try {
+      final response = await ApiServices.get('/grooming');
+
+      if (response is Map && response['success'] == true) {
+        final groomingData = response['data'];
+
+        List<dynamic> groomingList = [];
+
+        if (groomingData is List) {
+          groomingList = groomingData;
+        } else if (groomingData is Map) {
+          groomingList = groomingData['groomingServices'] ??
+              groomingData['services'] ??
+              groomingData['grooming'] ??
+              [];
+        }
+
+        if (!mounted) return;
+
+        setState(() {
+          groomingServices = groomingList
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+
+          isLoadingGrooming = false;
+        });
+      } else {
+        throw Exception('Format response grooming tidak sesuai');
+      }
+    } catch (e) {
+      debugPrint('ERROR GROOMING: $e');
+
+      if (!mounted) return;
+
+      setState(() {
+        isLoadingGrooming = false;
+        groomingServices = [];
+      });
+    }
+  }
+
+  // SUMMARY CARD
+  Widget buildSummaryCard({
+    required String title,
+    required int total,
+    required bool isLoading,
+    required IconData icon,
+    required Color cardColor,
+  }) {
+    return Expanded(
+      child: Container(
+        height: 138,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(    
+                  child: Icon(
+                    icon,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ],
+            ),
+
+            if (isLoading)
+              const SizedBox(
+                height: 30,
+                width: 30,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              )
+            else
+              Text(
+                total.toString(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 29,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   // FORMAT HARGA
@@ -205,16 +320,16 @@ class _AdminHomepageState extends State<AdminHomepage> {
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // HEADER
+            children: [   
+              // HEADER ADMIN
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 25),
+                height: 150,
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      Color(0xFFEDB894),
-                      Color(0xFFFFDFC9),
+                      Color(0xFFFF801D),
+                      Color(0xFFFFAD66),
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -224,36 +339,103 @@ class _AdminHomepageState extends State<AdminHomepage> {
                     bottomRight: Radius.circular(30),
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        IconButton(
-                          onPressed: () {},
-                          icon: const Icon(
-                            Icons.notifications_none,
-                            color: Color(0xFF754326),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(30),
+                    bottomRight: Radius.circular(30),
+                  ),
+                  child: Stack(
+                    children: [
+                      // DEKORASI LINGKARAN
+                      Positioned(
+                        top: -55,
+                        right: -25,
+                        child: Container(
+                          width: 160,
+                          height: 160,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.13),
+                            shape: BoxShape.circle,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 28),
-                    const Text(
-                      'For Your Lovely Pets',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF754326),
                       ),
+
+                      Positioned(
+                        top: 65,
+                        right: 75,
+                        child: Icon(
+                          Icons.pets,
+                          size: 85,
+                          color: brown.withOpacity(0.10),
+                        ),
+                      ),
+
+                      Positioned(
+                        top: 115,
+                        right: 20,
+                        child: Icon(
+                          Icons.pets,
+                          size: 45,
+                          color: brown.withOpacity(0.08),
+                        ),
+                      ),
+
+                      // HEADER CONTENT
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          16, 12, 20, 25,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            
+                            const Padding(
+                              padding: EdgeInsets.only(left: 4),
+                              child: Text(
+                                'Hai Admin',
+                                style: TextStyle(
+                                  fontSize: 27,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF402719),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+
+              const SizedBox(height: 18),
+
+              // ADMIN SUMMARY CARDS
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Row(
+                  children: [
+                    buildSummaryCard(
+                      title: 'Products in Petopia',
+                      total: products.length,
+                      isLoading: isLoadingProducts,
+                      icon: Icons.inventory_2_outlined,
+                      cardColor: Color(0xFFFFAD66),
                     ),
-                    const SizedBox(height: 15),
+                    const SizedBox(width: 10),
+                    buildSummaryCard(
+                      title: 'Grooming Services',
+                      total: groomingServices.length,
+                      isLoading: isLoadingGrooming,
+                      icon: Icons.pets,
+                      cardColor: Color(0xFFFF801D),
+                    ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 25),
 
               // CATEGORIES HEADER
               Padding(
