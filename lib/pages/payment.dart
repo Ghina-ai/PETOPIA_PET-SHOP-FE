@@ -57,8 +57,8 @@ class _PaymentPageState extends State<PaymentPage> {
     try {
       _midtrans = await MidtransSDK.init(
         config: MidtransConfig(
-          clientKey: 'ISI_CLIENT_KEY_SANDBOX_KAMU',
-          merchantBaseUrl: 'ISI_MERCHANT_BASE_URL_KAMU',
+          clientKey: 'Mid-client-jh3EKohmrwCxJTQ7',
+          merchantBaseUrl: 'https://app.sandbox.midtrans.com/snap/v2/',
         ),
       );
 

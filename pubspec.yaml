@@ -42,9 +42,13 @@ dependencies:
   iconify_flutter: ^0.0.7
   image_picker: ^1.2.4
   midtrans_sdk: 1.2.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
+    
+dependency_overrides:
+  shared_preferences_android: 2.4.28
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
