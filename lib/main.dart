@@ -1,8 +1,8 @@
 import 'package:fe/pages/splasshscreen.dart';
 import 'package:flutter/material.dart';
 import 'components/main_navigation.dart';
-import 'pages/signin.dart';
-import 'pages/signup.dart';
+import 'pages/auth/signin.dart';
+import 'pages/auth/signup.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

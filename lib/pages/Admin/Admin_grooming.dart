@@ -1,8 +1,8 @@
-import 'package:fe/pages/Admin_detail_grooming.dart';
-import 'package:fe/pages/addgrooming.dart';
-import 'package:fe/pages/detailgrooming.dart';
+import 'package:fe/pages/Admin/Admin_detail_grooming.dart';
+import 'package:fe/pages/Admin/addgrooming.dart';
+import 'package:fe/pages/Users/detailgrooming.dart';
 import 'package:flutter/material.dart';
-import '../services/api.dart';
+import '../../services/api.dart';
 
 class AdminGroomingPage extends StatefulWidget {
   const AdminGroomingPage({super.key});
@@ -104,11 +104,13 @@ class _AdminGroomingPageState extends State<AdminGroomingPage> {
     return [];
   }
 
-  Future<void> fetchData() async {
+  Future<void> fetchData({bool showLoading = true}) async {
     if (!mounted) return;
 
     setState(() {
-      isLoading = true;
+      if (showLoading) {
+        isLoading = true;
+      }
       errorMessage = null;
     });
 
@@ -233,6 +235,7 @@ class _AdminGroomingPageState extends State<AdminGroomingPage> {
     }).toList();
   }
 
+  // TOTAL DP
   double get dpRevenue {
     return monthlyPayments
         .where((p) => p['paymentStage'] == 'dp')
@@ -242,18 +245,29 @@ class _AdminGroomingPageState extends State<AdminGroomingPage> {
         );
   }
 
-  double get lunasanRevenue {
+  // TOTAL SETTLEMENT / PELUNASAN
+  double get settlementRevenue {
     return monthlyPayments
-        .where((p) =>
-            p['paymentStage'] == 'lunasan' ||
-            p['paymentStage'] == 'full')
+        .where((p) => p['paymentStage'] == 'lunasan')
         .fold<double>(
           0,
           (total, p) => total + numberValue(p['jumlah']),
         );
   }
 
-  double get totalRevenue => dpRevenue + lunasanRevenue;
+  // TOTAL FULL PAYMENT
+  double get fullPaymentRevenue {
+    return monthlyPayments
+        .where((p) => p['paymentStage'] == 'full')
+        .fold<double>(
+          0,
+          (total, p) => total + numberValue(p['jumlah']),
+        );
+  }
+
+  // TOTAL KESELURUHAN
+  double get totalRevenue =>
+      dpRevenue + settlementRevenue + fullPaymentRevenue;
 
   List<Map<String, dynamic>> get monthlyBookings {
     return bookings.where((booking) {
@@ -428,16 +442,24 @@ class _AdminGroomingPageState extends State<AdminGroomingPage> {
               Expanded(
                 child: paymentItem(
                   color: const Color(0xFFFFD1A8),
-                  title: 'DP',
+                  title: 'DP Payment',
                   amount: dpRevenue,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: paymentItem(
                   color: const Color(0xFFB9E6CE),
-                  title: 'Settlement and full payment',
-                  amount: lunasanRevenue,
+                  title: 'Settlement',
+                  amount: settlementRevenue,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: paymentItem(
+                  color: const Color(0xFFFFE08A),
+                  title: 'Full Payment',
+                  amount: fullPaymentRevenue,
                 ),
               ),
             ],
@@ -765,6 +787,7 @@ class _AdminGroomingPageState extends State<AdminGroomingPage> {
   final status = booking['status']?.toString() ?? 'pending';
   final serviceName = booking['serviceName']?.toString() ?? 'Grooming Service';
   final imageUrl = booking['serviceImage']?.toString() ?? '';
+  final employeeName = booking['employeeName']?.toString().trim() ?? '';
 
   return GestureDetector(
     onTap: () async {
@@ -806,7 +829,7 @@ class _AdminGroomingPageState extends State<AdminGroomingPage> {
             borderRadius: BorderRadius.circular(13),
             child: SizedBox(
               width: 105,
-              height: 112,
+              height: 135,
               child: imageUrl.isNotEmpty
                   ? Image.network(
                       imageUrl,
@@ -929,6 +952,31 @@ class _AdminGroomingPageState extends State<AdminGroomingPage> {
                       ),
                     ],
                   ),
+                  if (employeeName.isNotEmpty) ...[
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.person_outline,
+                          size: 13,
+                          color: orange,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            employeeName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: brown,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1055,8 +1103,7 @@ class _AdminGroomingPageState extends State<AdminGroomingPage> {
           );
 
           if (result == true) {
-            fetchData();
-          }
+            fetchData(showLoading: false);          }
         },
         child: const Icon(
           Icons.add,

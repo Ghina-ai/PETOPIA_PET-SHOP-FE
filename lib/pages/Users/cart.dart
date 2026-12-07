@@ -1,3 +1,4 @@
+import 'package:fe/pages/Users/checkout.dart';
 import 'package:flutter/material.dart';
 
 
@@ -318,7 +319,7 @@ class _CartPageState extends State<CartPage> {
           return Container(
             padding: const EdgeInsets.fromLTRB(20, 15, 20, 20),
             decoration: const BoxDecoration(
-              color: Color(0xFFFFE1CC),
+              color: Color.fromARGB(255, 255, 255, 255),
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(22),
               ),
@@ -350,16 +351,34 @@ class _CartPageState extends State<CartPage> {
 
                   ElevatedButton(
                     onPressed: selectedProducts.isEmpty
-                        ? null
-                        : () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Checkout will be available soon!',
-                                ),
+                      ? null
+                      : () async {
+                          final selectedItems = items
+                              .where(
+                                (item) => selectedProducts.contains(item['id']),
+                              )
+                              .map((item) => Map<String, dynamic>.from(item))
+                              .toList();
+
+                          final result = await Navigator.push<bool>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CheckoutPage(
+                                selectedProducts: selectedItems,
                               ),
-                            );
-                          },
+                            ),
+                          );
+
+                          if (result == true) {
+                            for (final item in selectedItems) {
+                              CartService.removeProduct(item['id']);
+                            }
+
+                            setState(() {
+                              selectedProducts.clear();
+                            });
+                          }
+                        },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: orange,
                       disabledBackgroundColor: const Color.fromARGB(255, 255, 255, 255),

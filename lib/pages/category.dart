@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:fe/pages/cart.dart';
-import 'package:fe/pages/detail.dart';
+import 'package:fe/pages/Users/cart.dart';
+import 'package:fe/pages/Users/detail_product.dart';
 
 class CategoryProductsPage extends StatelessWidget {
   final String categoryName;

@@ -1,7 +1,7 @@
 import 'package:fe/pages/updateprofile.dart';
 import 'package:flutter/material.dart';
 import 'package:fe/pages/adminprofile_admin.dart';
-import '../services/api.dart';
+import '../../services/api.dart';
 
 class AdminProfilePage extends StatefulWidget {
   const AdminProfilePage({super.key});

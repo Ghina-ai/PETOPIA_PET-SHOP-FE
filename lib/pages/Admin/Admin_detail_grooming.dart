@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:fe/pages/Admin/Admin_menugaskan.dart';
+import 'package:fe/services/api.dart';
 import 'package:flutter/material.dart';
 
 class AdminBookingDetailPage extends StatefulWidget {
@@ -35,6 +37,69 @@ class _AdminBookingDetailPageState
 
   String? selectedEmployeeId;
   bool isProcessing = false;
+
+  List<Map<String, dynamic>> paymentTransactions = [];
+  bool isLoadingPayment = true;
+
+  String currentPaymentStage = '-';
+  String currentPaymentStatus = '-';
+  double currentPaidAmount = 0;
+
+  @override
+void initState() {
+  super.initState();
+  fetchPaymentInformation();
+}
+
+  Future<void> fetchPaymentInformation() async {
+    try {
+      final bookingId = int.tryParse(booking['id'].toString());
+
+      if (bookingId == null) {
+        throw Exception('Booking ID tidak valid');
+      }
+
+      final transactions =
+          await ApiServices.getPaymentStatus(bookingId);
+
+      if (!mounted) return;
+
+      double totalPaid = 0;
+
+      for (final transaction in transactions) {
+        final status =
+            transaction['paymentStatus']?.toString().toLowerCase();
+
+        if (status == 'success') {
+          totalPaid +=
+              double.tryParse(transaction['jumlah'].toString()) ?? 0;
+        }
+      }
+
+      setState(() {
+        paymentTransactions = transactions;
+
+        if (transactions.isNotEmpty) {
+          currentPaymentStage =
+              transactions.first['paymentStage']?.toString() ?? '-';
+
+          currentPaymentStatus =
+              transactions.first['paymentStatus']?.toString() ?? '-';
+        }
+
+        currentPaidAmount = totalPaid;
+        isLoadingPayment = false;
+      });
+    } catch (e) {
+      debugPrint('Fetch payment information error: $e');
+
+      if (!mounted) return;
+
+      setState(() {
+        isLoadingPayment = false;
+      });
+    }
+  }
 
   Map<String, dynamic> get booking => widget.booking;
 
@@ -80,9 +145,7 @@ class _AdminBookingDetailPageState
         0;
   }
 
-  double get paidAmount {
-    return widget.paidAmount?.toDouble() ?? 0;
-  }
+  double get paidAmount => currentPaidAmount;
 
   double get remainingPayment {
     return (totalPrice - paidAmount).clamp(0, double.infinity);
@@ -188,9 +251,7 @@ class _AdminBookingDetailPageState
     ]);
   }
 
-  String get paymentStage {
-    return getValue(booking['paymentStage'], '-');
-  }
+  String get paymentStage => currentPaymentStage;
 
   String get serviceDescription {
     return getFirstValue([
@@ -258,22 +319,32 @@ class _AdminBookingDetailPageState
     return [];
   }
 
+  
   Future<void> handleConfirm() async {
-    if (widget.onConfirm == null) {
-      showMessage('Confirm action has not been connected yet');
-      return;
-    }
+    if (status != 'pending') return;
 
     setState(() => isProcessing = true);
 
     try {
-      await widget.onConfirm!();
+      final bookingId = int.tryParse(booking['id'].toString());
+
+      if (bookingId == null) {
+        throw Exception('Booking ID tidak valid');
+      }
+
+      await ApiServices.patch(
+        '/booking/$bookingId/confirm',
+        {},
+      );
 
       if (!mounted) return;
 
       showMessage('Booking confirmed successfully');
+
+      // Kembali ke daftar booking agar data diperbarui
       Navigator.pop(context, true);
     } catch (e) {
+      if (!mounted) return;
       showMessage(e.toString());
     } finally {
       if (mounted) {
@@ -281,6 +352,23 @@ class _AdminBookingDetailPageState
       }
     }
   }
+
+  Future<void> handleOpenAssign() async {
+  final result = await Navigator.push<bool>(
+    context,
+    MaterialPageRoute(
+      builder: (context) => AssignEmployeePage(
+        booking: booking,
+      ),
+    ),
+  );
+
+  if (!mounted) return;
+
+  if (result == true) {
+    Navigator.pop(context, true);
+  }
+}
 
   Future<void> handleReject() async {
     final confirmed = await showDialog<bool>(
@@ -548,27 +636,43 @@ class _AdminBookingDetailPageState
     return sectionCard(
       title: 'Payment Information',
       icon: Icons.receipt_long_outlined,
-      child: Column(
-        children: [
-          infoRow('Total Price', formatPrice(totalPrice)),
-          const Divider(height: 1, color: Color(0xFFECE8E3)),
-          infoRow('Payment Stage', paymentStage),
-          const Divider(height: 1, color: Color(0xFFECE8E3)),
-          infoRow(
-            'Paid Amount',
-            widget.paidAmount == null
-                ? '-'
-                : formatPrice(paidAmount),
-          ),
-          const Divider(height: 1, color: Color(0xFFECE8E3)),
-          infoRow(
-            'Remaining Payment',
-            widget.paidAmount == null
-                ? '-'
-                : formatPrice(remainingPayment),
-          ),
-        ],
-      ),
+      child: isLoadingPayment
+          ? const Padding(
+              padding: EdgeInsets.all(20),
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: orange,
+                ),
+              ),
+            )
+          : Column(
+              children: [
+                infoRow('Total Price', formatPrice(totalPrice)),
+                const Divider(
+                  height: 1,
+                  color: Color(0xFFECE8E3),
+                ),
+                infoRow('Payment Stage', paymentStage),
+                const Divider(
+                  height: 1,
+                  color: Color(0xFFECE8E3),
+                ),
+                infoRow('Payment Status', currentPaymentStatus),
+                const Divider(
+                  height: 1,
+                  color: Color(0xFFECE8E3),
+                ),
+                infoRow('Paid Amount', formatPrice(paidAmount)),
+                const Divider(
+                  height: 1,
+                  color: Color(0xFFECE8E3),
+                ),
+                infoRow(
+                  'Remaining Payment',
+                  formatPrice(remainingPayment),
+                ),
+              ],
+            ),
     );
   }
 
@@ -879,7 +983,11 @@ class _AdminBookingDetailPageState
                     child: SizedBox(
                       height: 52,
                       child: ElevatedButton(
-                        onPressed: isProcessing ? null : handleConfirm,
+                        onPressed: isProcessing
+                            ? null
+                            : status == 'pending'
+                                ? handleConfirm
+                                : handleOpenAssign,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: orange,
                           foregroundColor: Colors.white,
@@ -897,9 +1005,11 @@ class _AdminBookingDetailPageState
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text(
-                                'Confirm Booking',
-                                style: TextStyle(
+                            : Text(
+                                status == 'pending'
+                                    ? 'Confirm Booking'
+                                    : 'Assign Employee',
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),

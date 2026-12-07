@@ -6,8 +6,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiServices {
-  static const String _baseUrl =
-      "https://3zp10c66-5000.asse.devtunnels.ms/api/v1";
+  static const String _baseUrl = "https://3zp10c66-5000.asse.devtunnels.ms/api/v1";
   static const String _tokenKey = "token-flutter";
 
   // MENYIMPAN TOKEN
@@ -396,4 +395,65 @@ static Future<Map<String, dynamic>> getProfile() async {
 
     throw Exception('Respons pembayaran Full tidak valid');
   }
+
+  // CEK STATUS PEMBAYARAN BOOKING
+  static Future<List<Map<String, dynamic>>> getPaymentStatus(
+    int bookingId,
+  ) async {
+    final response = await get('/payment/$bookingId');
+
+    if (response is Map && response['data'] is List) {
+      return List<Map<String, dynamic>>.from(
+        (response['data'] as List).map(
+          (item) => Map<String, dynamic>.from(item),
+        ),
+      );
+    }
+
+    throw Exception('Gagal mengambil status pembayaran');
+  }
+
+  // PEMBAYARAN PRODUK
+  static Future<Map<String, dynamic>> createProductPayment({
+    required List<Map<String, dynamic>> items,
+  }) async {
+    final response = await post('/orders/checkout', {
+      'items': items.map((item) {
+        return {
+          'productId': item['id'],
+          'quantity': item['quantity'] ?? 1,
+        };
+      }).toList(),
+    });
+
+    if (response is Map && response['success'] == true) {
+      return Map<String, dynamic>.from(response['data']);
+    }
+
+    throw Exception(
+      response is Map
+          ? response['message'] ?? 'Gagal membuat pembayaran produk'
+          : 'Respons pembayaran tidak valid',
+    );
+  }
+
+  // CEK STATUS PEMBAYARAN PRODUK
+  static Future<Map<String, dynamic>> getProductOrderStatus(
+    String orderId,
+  ) async {
+    final response = await get('/orders');
+
+    if (response is Map && response['data'] is List) {
+      final orders = response['data'] as List;
+
+      for (final item in orders) {
+        if (item['orderId']?.toString() == orderId) {
+          return Map<String, dynamic>.from(item);
+        }
+      }
+    }
+
+    throw Exception('Pesanan tidak ditemukan');
+  }
+
 }

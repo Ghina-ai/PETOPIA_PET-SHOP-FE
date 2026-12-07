@@ -1,4 +1,4 @@
-import 'package:fe/pages/Editproduct.dart';
+import 'package:fe/pages/Admin/Editproduct.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

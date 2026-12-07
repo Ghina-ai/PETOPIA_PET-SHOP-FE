@@ -1,6 +1,6 @@
-import 'package:fe/pages/detailgrooming.dart';
+import 'package:fe/pages/Users/detailgrooming.dart';
 import 'package:flutter/material.dart';
-import '../services/api.dart';
+import '../../services/api.dart';
 
 class GroomingPage extends StatefulWidget {
   const GroomingPage({super.key});

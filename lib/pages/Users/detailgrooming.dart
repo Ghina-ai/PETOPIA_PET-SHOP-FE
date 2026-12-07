@@ -1,5 +1,5 @@
-import 'package:fe/pages/Editgrooming.dart';
-import 'package:fe/pages/booking.dart';
+import 'package:fe/pages/Admin/Editgrooming.dart';
+import 'package:fe/pages/Users/booking.dart';
 import 'package:flutter/material.dart';
 
 class GroomingDetailPage extends StatefulWidget {

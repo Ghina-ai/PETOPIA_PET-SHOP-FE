@@ -1,25 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:fe/pages/addproduct.dart';
-import 'package:fe/pages/cart.dart';
+import 'package:fe/pages/Admin/addproduct.dart';
+import 'package:fe/pages/Users/cart.dart';
 import 'package:fe/pages/category.dart';
-import 'package:fe/pages/detail.dart';
-import '../services/api.dart';
+import 'package:fe/pages/Users/detail_product.dart';
+import '../../services/api.dart';
 import 'package:iconify_flutter/iconify_flutter.dart';
 import 'package:iconify_flutter/icons/mdi.dart';
 
-class UserHomepage extends StatefulWidget {
-  const UserHomepage({super.key});
+class AdminHomepage extends StatefulWidget {
+  const AdminHomepage({super.key});
 
   @override
-  State<UserHomepage> createState() => _UserHomepageState();
+  State<AdminHomepage> createState() => _AdminHomepageState();
 }
 
-class _UserHomepageState extends State<UserHomepage> {
+class _AdminHomepageState extends State<AdminHomepage> {
   bool isLoadingCategories = true;
   List<Map<String, dynamic>> categories = [];
 
   bool isLoadingProducts = true;
   List<Map<String, dynamic>> products = [];
+
+  // DATA GROOMING UNTUK REKAP
+  bool isLoadingGrooming = true;
+  List<Map<String, dynamic>> groomingServices = [];
 
   final Color orange = const Color(0xFFF28C52);
   final Color brown = const Color(0xFF754326);
@@ -28,10 +32,9 @@ class _UserHomepageState extends State<UserHomepage> {
   // FOTO KATEGORI MANUAL
   final Map<String, String> categoryImages = {
     'food': 'assets/category/food.jpg',
-    'care':'assets/category/Kit Banho A Seco Hidratante E Limpa Patas, Orelhas e Lágrimas.jpg',
+    'care': 'assets/category/Kit Banho A Seco Hidratante E Limpa Patas, Orelhas e Lágrimas.jpg',
     'accessories': 'assets/category/download (76).jpg',
-    'toys':
-'assets/category/Anna Averianova - Pet & Product Photographer _ Outdoor Lifestyle & Brand Visuals in Podgorica, Montenegro.jpg',
+    'toys': 'assets/category/Anna Averianova - Pet & Product Photographer _ Outdoor Lifestyle & Brand Visuals in Podgorica, Montenegro.jpg',
     'equipment': 'assets/category/Lovely Pets.jpg',
   };
 
@@ -40,6 +43,7 @@ class _UserHomepageState extends State<UserHomepage> {
     super.initState();
     fetchCategories();
     fetchProducts();
+    fetchGroomingServices();
   }
 
   // GET CATEGORIES
@@ -114,6 +118,117 @@ class _UserHomepageState extends State<UserHomepage> {
         products = [];
       });
     }
+  }
+
+  // GET GROOMING SERVICES UNTUK REKAP
+  Future<void> fetchGroomingServices() async {
+    try {
+      final response = await ApiServices.get('/grooming');
+
+      if (response is Map && response['success'] == true) {
+        final groomingData = response['data'];
+
+        List<dynamic> groomingList = [];
+
+        if (groomingData is List) {
+          groomingList = groomingData;
+        } else if (groomingData is Map) {
+          groomingList = groomingData['groomingServices'] ??
+              groomingData['services'] ??
+              groomingData['grooming'] ??
+              [];
+        }
+
+        if (!mounted) return;
+
+        setState(() {
+          groomingServices = groomingList
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+
+          isLoadingGrooming = false;
+        });
+      } else {
+        throw Exception('Format response grooming tidak sesuai');
+      }
+    } catch (e) {
+      debugPrint('ERROR GROOMING: $e');
+
+      if (!mounted) return;
+
+      setState(() {
+        isLoadingGrooming = false;
+        groomingServices = [];
+      });
+    }
+  }
+
+  // SUMMARY CARD
+  Widget buildSummaryCard({
+    required String title,
+    required int total,
+    required bool isLoading,
+    required IconData icon,
+    required Color cardColor,
+  }) {
+    return Expanded(
+      child: Container(
+        height: 138,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(    
+                  child: Icon(
+                    icon,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ],
+            ),
+
+            if (isLoading)
+              const SizedBox(
+                height: 30,
+                width: 30,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              )
+            else
+              Text(
+                total.toString(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 29,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   // FORMAT HARGA
@@ -205,169 +320,122 @@ class _UserHomepageState extends State<UserHomepage> {
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // HEADER ORANGE
-                  ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(32),
-                      bottomRight: Radius.circular(32),
-                    ),
-                    child: Container(
-                      width: double.infinity,
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Color.fromARGB(255, 227, 141, 84),
-                            Color.fromARGB(255, 240, 178, 136),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+            children: [   
+              // HEADER ADMIN
+              Container(
+                width: double.infinity,
+                height: 150,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xFFFF801D),
+                      Color(0xFFFFAD66),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(30),
+                    bottomRight: Radius.circular(30),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(30),
+                    bottomRight: Radius.circular(30),
+                  ),
+                  child: Stack(
+                    children: [
+                      // DEKORASI LINGKARAN
+                      Positioned(
+                        top: -55,
+                        right: -25,
+                        child: Container(
+                          width: 160,
+                          height: 160,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.13),
+                            shape: BoxShape.circle,
+                          ),
                         ),
                       ),
-                      child: Stack(
-                        children: [
-                          // DEKORASI LINGKARAN
-                          Positioned(
-                            top: -50,
-                            right: -40,
-                            child: Container(
-                              width: 180,
-                              height: 180,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color(0x2EFFFFFF),
-                              ),
-                            ),
-                          ),
 
-                          Positioned(
-                            bottom: -30,
-                            left: -30,
-                            child: Container(
-                              width: 120,
-                              height: 120,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color(0x24FFFFFF),
-                              ),
-                            ),
-                          ),
+                      Positioned(
+                        top: 65,
+                        right: 75,
+                        child: Icon(
+                          Icons.pets,
+                          size: 85,
+                          color: brown.withOpacity(0.10),
+                        ),
+                      ),
 
-                          // IKON PAW
-                          const Positioned(
-                            right: 28,
-                            top: 90,
-                            child: Icon(
-                              Icons.pets,
-                              size: 96,
-                              color: Color(0x1A754326),
-                            ),
-                          ),
+                      Positioned(
+                        top: 115,
+                        right: 20,
+                        child: Icon(
+                          Icons.pets,
+                          size: 45,
+                          color: brown.withOpacity(0.08),
+                        ),
+                      ),
 
-                          // ISI HEADER
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              30, 50, 20, 32,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-
-                                const SizedBox(height: 20),
-
-                                Transform.translate(
-                                  offset: const Offset(0, -20),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text(
-                                        'For Your\nLovely Pets',
-                                        style: TextStyle(
-                                          fontSize: 32,
-                                          height: 1.1,
-                                          letterSpacing: -0.5,
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFF754326),
-                                        ),
-                                      ),
-
-                                      const SizedBox(height: 8),
-
-                                      const Text(
-                                        'Everything your furry friends need is here',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w500,
-                                          color: Color(0xFF754326),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                      // HEADER CONTENT
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          16, 12, 20, 25,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            
+                            const Padding(
+                              padding: EdgeInsets.only(left: 4),
+                              child: Text(
+                                'Hai Admin',
+                                style: TextStyle(
+                                  fontSize: 27,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF402719),
                                 ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // SEARCH BAR PUTIH
-                  Positioned(
-                    left: 20,
-                    right: 20,
-                    bottom: -24,
-                    child: Container(
-                      height: 48,
-                      padding: const EdgeInsets.only(
-                        left: 16,
-                        right: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.08),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.search_rounded,
-                            color: Color(0xFF8B817A),
-                            size: 21,
-                          ),
-
-                          const SizedBox(width: 10),
-
-                          Expanded(
-                            child: TextField(
-                              decoration: const InputDecoration(
-                                hintText: 'Search food, toys, and pet care',
-                                hintStyle: TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF999999),
-                                ),
-                                border: InputBorder.none,
-                                isDense: true,
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
 
-              const SizedBox(height: 48),
+
+              const SizedBox(height: 18),
+
+              // ADMIN SUMMARY CARDS
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Row(
+                  children: [
+                    buildSummaryCard(
+                      title: 'Products in Petopia',
+                      total: products.length,
+                      isLoading: isLoadingProducts,
+                      icon: Icons.inventory_2_outlined,
+                      cardColor: Color(0xFFFFAD66),
+                    ),
+                    const SizedBox(width: 10),
+                    buildSummaryCard(
+                      title: 'Grooming Services',
+                      total: groomingServices.length,
+                      isLoading: isLoadingGrooming,
+                      icon: Icons.pets,
+                      cardColor: Color(0xFFFF801D),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 25),
 
               // CATEGORIES HEADER
               Padding(
@@ -698,6 +766,30 @@ class _UserHomepageState extends State<UserHomepage> {
               const SizedBox(height: 20),
             ],
           ),
+        ),
+      ),
+
+      // TOMBOL TAMBAH PRODUK
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          final result = await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AddProductPage(),
+            ),
+          );
+
+          if (!mounted) return;
+
+          if (result == true) {
+            await fetchProducts();
+          }
+        },
+        backgroundColor: const Color(0xFFF28C52),
+        shape: const CircleBorder(),
+        child: const Icon(
+          Icons.add,
+          color: Colors.white,
         ),
       ),
     );

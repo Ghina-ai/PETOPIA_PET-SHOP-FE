@@ -1,15 +1,17 @@
-import 'package:fe/pages/Admin_grooming.dart';
-import 'package:fe/pages/Admin_profile.dart';
-import 'package:fe/pages/User_homepage.dart';
-import 'package:fe/pages/cart.dart';
-import 'package:fe/pages/grooming.dart';
-import 'package:fe/pages/pets.dart';
-import 'package:fe/pages/profile.dart';
+import 'package:fe/pages/Admin/Admin_grooming.dart';
+import 'package:fe/pages/Admin/Admin_profile.dart';
+import 'package:fe/pages/Karyawan/Karyawan_home.dart';
+import 'package:fe/pages/Karyawan/Karyawan_profile.dart';
+import 'package:fe/pages/Users/User_homepage.dart';
+import 'package:fe/pages/Users/cart.dart';
+import 'package:fe/pages/Users/grooming.dart';
+import 'package:fe/pages/Users/pets.dart';
+import 'package:fe/pages/Users/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salomon_bottom_bar/salomon_bottom_bar.dart';
 
-import '../pages/Admin_homepage.dart';
+import '../pages/Admin/Admin_homepage.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -52,9 +54,8 @@ class _MainNavigationState extends State<MainNavigation> {
 
       case 2: // KARYAWAN
         return const [
-          NavigationPlaceholder(title: 'Home Karyawan'),
-          NavigationPlaceholder(title: 'Booking'),
-          NavigationPlaceholder(title: 'Profile'),
+          KaryawanHomepage(),
+          KaryawanProfilePage(),
         ];
 
       case 3: // USER
@@ -104,11 +105,6 @@ class _MainNavigationState extends State<MainNavigation> {
           SalomonBottomBarItem(
             icon: const Icon(Icons.home_outlined),
             title: const Text('Home'),
-            selectedColor: primaryColor,
-          ),
-          SalomonBottomBarItem(
-            icon: const Icon(Icons.assignment_outlined),
-            title: const Text('Booking'),
             selectedColor: primaryColor,
           ),
           SalomonBottomBarItem(

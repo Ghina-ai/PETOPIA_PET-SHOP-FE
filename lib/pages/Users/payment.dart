@@ -1,7 +1,8 @@
+import 'package:fe/pages/Users/payment_success.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:midtrans_sdk/midtrans_sdk.dart';
-import '../services/api.dart';
+import '../../services/api.dart';
 
 class PaymentPage extends StatefulWidget {
   final int bookingId;
@@ -25,6 +26,8 @@ class _PaymentPageState extends State<PaymentPage> {
   MidtransSDK? _midtrans;
 
   bool isLoading = false;
+  bool _isCheckingPayment = false;
+  bool _successNavigated = false;
   String selectedPayment = 'dp';
 
   static const Color orange = Color(0xFFF28C52);
@@ -32,9 +35,107 @@ class _PaymentPageState extends State<PaymentPage> {
   static const Color brown = Color(0xFF754326);
 
   int get dpAmount => (widget.totalPrice * 0.5).round();
+  int get selectedAmount => selectedPayment == 'dp' ? dpAmount : widget.totalPrice;
 
-  int get selectedAmount =>
-      selectedPayment == 'dp' ? dpAmount : widget.totalPrice;
+
+  Future<void> _checkPaymentStatus() async {
+    if (_isCheckingPayment || _successNavigated) return;
+
+    _isCheckingPayment = true;
+
+    try {
+      // Cek status maksimal 60 detik
+      for (int i = 0; i < 30; i++) {
+        if (!mounted || _successNavigated) return;
+
+        final payments = await ApiServices.getPaymentStatus(
+          widget.bookingId,
+        );
+
+        debugPrint('PAYMENT DATA: $payments');
+
+        final expectedStage = selectedPayment;
+
+        final matchingPayments = payments.where((payment) {
+          return payment['paymentStage']?.toString() ==
+              expectedStage;
+        }).toList();
+
+        if (matchingPayments.isNotEmpty) {
+          final payment = matchingPayments.first;
+          final status = payment['paymentStatus']?.toString();
+
+          if (status == 'success') {
+            final amountPaid = num.tryParse(
+                  payment['jumlah'].toString(),
+                )?.round() ?? 0;
+
+            if (!mounted || _successNavigated) return;
+
+            _successNavigated = true;
+
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PaymentSuccessPage(
+                  bookingId: widget.bookingId,
+                  serviceName: widget.serviceName,
+                  petName: widget.petName,
+                  totalPrice: widget.totalPrice,
+                  amountPaid: amountPaid,
+                  paymentType: expectedStage,
+                ),
+              ),
+            );
+
+            return;
+          }
+
+          if (status == 'failed') {
+            if (!mounted) return;
+
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Pembayaran gagal atau kedaluwarsa. Silakan coba lagi.',
+                ),
+                backgroundColor: Colors.red,
+              ),
+            );
+
+            return;
+          }
+        }
+
+        await Future.delayed(const Duration(seconds: 2));
+      }
+
+      if (!mounted || _successNavigated) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Status pembayaran belum diperbarui. Silakan cek kembali.',
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Payment status error: $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Gagal mengecek status pembayaran.',
+          ),
+        ),
+      );
+    } finally {
+      _isCheckingPayment = false;
+    }
+  }
+
 
   String formatRupiah(int amount) {
     return 'Rp ${amount.toString().replaceAllMapped(
@@ -63,13 +164,11 @@ class _PaymentPageState extends State<PaymentPage> {
       );
 
       _midtrans?.setTransactionFinishedCallback((result) {
+        debugPrint('MIDTRANS STATUS: ${result.status}');
+
         if (!mounted) return;
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Status transaksi: ${result.status}'),
-          ),
-        );
+        _checkPaymentStatus();
       });
     } catch (e) {
       debugPrint('Midtrans initialization error: $e');
@@ -116,6 +215,10 @@ class _PaymentPageState extends State<PaymentPage> {
       await _midtrans!.startPaymentUiFlow(
         token: data['snapToken'].toString(),
       );
+
+      if (mounted) {
+        await _checkPaymentStatus();
+      }
     } catch (e) {
       if (!mounted) return;
 

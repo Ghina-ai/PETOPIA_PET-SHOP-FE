@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../services/api.dart';
+import '../../services/api.dart';
 
 class TambahHewanPage extends StatefulWidget {
   const TambahHewanPage({super.key});
@@ -313,7 +313,6 @@ class _TambahHewanPageState extends State<TambahHewanPage> {
             fontSize: 18,
           ),
         ),
-        iconTheme: IconThemeData(color: brown),
       ),
       body: Form(
         key: _formKey,
