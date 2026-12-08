@@ -1,4 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Kamera dan mikrofon -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+
+    <!-- Penyimpanan / galeri -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+
     <application
         android:label="fe"
         android:name="${applicationName}"

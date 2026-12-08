@@ -6,8 +6,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiServices {
-  static const String _baseUrl =
-      "https://3zp10c66-5000.asse.devtunnels.ms/api/v1";
+  static const String _baseUrl = "https://3zp10c66-5000.asse.devtunnels.ms/api/v1";
   static const String _tokenKey = "token-flutter";
 
   // MENYIMPAN TOKEN
@@ -304,6 +303,41 @@ class ApiServices {
     return _handleResponse(response);
   }
 
+  // GET PROFILE TERBARU
+static Future<Map<String, dynamic>> getProfile() async {
+  final response = await get('/users/profile');
+
+  if (response is Map && response['success'] == true) {
+    return Map<String, dynamic>.from(response['data']);
+  }
+
+  throw Exception('Gagal mengambil data profile');
+}
+
+  // UPDATE PROFILE
+  static Future<Map<String, dynamic>> updateProfile({
+    required String username,
+    String? bio,
+    Uint8List? imageBytes,
+    String? imageName,
+  }) async {
+    final response = await updateImage(
+      '/users/profile',
+      {
+        'username': username,
+        'bio': bio ?? '',
+      },
+      imageBytes: imageBytes,
+      imageName: imageName,
+    );
+
+    if (response is Map && response['success'] == true) {
+      return Map<String, dynamic>.from(response['data']);
+    }
+
+    throw Exception('Gagal memperbarui profile');
+  }
+
   // PEMBAYARAN DP
   static Future<Map<String, dynamic>> createPaymentDP(int bookingId) async {
     final response = await post('/payment/$bookingId/dp', {});
@@ -327,4 +361,145 @@ class ApiServices {
 
     throw Exception('Respons pembayaran pelunasan tidak valid');
   }
+
+  // CREATE BOOKING GROOMING
+  static Future<Map<String, dynamic>> createBooking({
+    required int petId,
+    required int layanan,
+    required String bookingDate,
+    String? notes,
+  }) async {
+    final response = await post('/booking', {
+      'petId': petId,
+      'layanan': layanan,
+      'bookingDate': bookingDate,
+      'notes': notes,
+    });
+
+    if (response is Map && response['success'] == true) {
+      return Map<String, dynamic>.from(response['data']);
+    }
+
+    throw Exception(
+      response is Map
+          ? response['message'] ?? 'Gagal membuat booking'
+          : 'Respons booking tidak valid',
+    );
+  }
+
+  // PEMBAYARAN FULL 100%
+  static Future<Map<String, dynamic>> createPaymentFull(
+    int bookingId,
+  ) async {
+    final response = await post('/payment/$bookingId/full', {});
+
+    if (response is Map) {
+      return Map<String, dynamic>.from(response);
+    }
+
+    throw Exception('Respons pembayaran Full tidak valid');
+  }
+
+  // CEK STATUS PEMBAYARAN BOOKING
+  static Future<List<Map<String, dynamic>>> getPaymentStatus(
+    int bookingId,
+  ) async {
+    final response = await get('/payment/$bookingId');
+
+    if (response is Map && response['data'] is List) {
+      return List<Map<String, dynamic>>.from(
+        (response['data'] as List).map(
+          (item) => Map<String, dynamic>.from(item),
+        ),
+      );
+    }
+
+    throw Exception('Gagal mengambil status pembayaran');
+  }
+
+  // PEMBAYARAN PRODUK
+  static Future<Map<String, dynamic>> createProductPayment({
+    required List<Map<String, dynamic>> items,
+  }) async {
+    final response = await post('/orders/checkout', {
+      'items': items.map((item) {
+        return {
+          'productId': item['id'],
+          'quantity': item['quantity'] ?? 1,
+        };
+      }).toList(),
+    });
+
+    if (response is Map && response['success'] == true) {
+      return Map<String, dynamic>.from(response['data']);
+    }
+
+    throw Exception(
+      response is Map
+          ? response['message'] ?? 'Gagal membuat pembayaran produk'
+          : 'Respons pembayaran tidak valid',
+    );
+  }
+
+  // CEK STATUS PEMBAYARAN PRODUK
+  static Future<Map<String, dynamic>> getProductOrderStatus(
+    String orderId,
+  ) async {
+    final response = await get('/orders');
+
+    if (response is Map && response['data'] is List) {
+      final orders = response['data'] as List;
+
+      for (final item in orders) {
+        if (item['orderId']?.toString() == orderId) {
+          return Map<String, dynamic>.from(item);
+        }
+      }
+    }
+
+    throw Exception('Pesanan tidak ditemukan');
+  }
+
+  // MENGAMBIL BOOKING AKTIF USER
+  static Future<List<Map<String, dynamic>>> getMyGroomingBookings() async {
+    final response = await get('/booking');
+
+    if (response is Map && response['success'] == true) {
+      final data = response['data'];
+
+      if (data is List) {
+        return data
+            .map((item) => Map<String, dynamic>.from(item))
+            .where((booking) {
+              final status = booking['status']?.toString().toLowerCase();
+
+              return [
+                'pending',
+                'confirmed',
+                'processing',
+              ].contains(status);
+            }).toList();
+      }
+    }
+
+    throw Exception('Gagal mengambil booking grooming');
+  }
+
+  // MENGAMBIL GROOMING HISTORY USER
+  static Future<List<Map<String, dynamic>>> getGroomingHistory() async {
+    final response = await get('/booking/history');
+
+    if (response is Map && response['success'] == true) {
+      final data = response['data'];
+
+      if (data is List) {
+        return data
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+      }
+    }
+
+    throw Exception('Gagal mengambil grooming history');
+  }
+
 }

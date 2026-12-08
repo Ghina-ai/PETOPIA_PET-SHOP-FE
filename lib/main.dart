@@ -1,9 +1,8 @@
 import 'package:fe/pages/splasshscreen.dart';
 import 'package:flutter/material.dart';
 import 'components/main_navigation.dart';
-import 'pages/homepage.dart';
-import 'pages/signin.dart';
-import 'pages/signup.dart';
+import 'pages/auth/signin.dart';
+import 'pages/auth/signup.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +27,6 @@ class PetopiaApp extends StatelessWidget {
         '/main': (context) => const MainNavigation(),  
         '/login': (context) => const SignInPage(),
         '/register': (context) => const SignUpPage(),
-        '/home': (context) => const Homepage(),
       },
     );
   }

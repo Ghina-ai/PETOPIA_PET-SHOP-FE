@@ -38,14 +38,17 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   salomon_bottom_bar: ^3.3.2
-  midtrans_sdk: ^1.2.0
   url_launcher: ^6.3.3
   iconify_flutter: ^0.0.7
   image_picker: ^1.2.4
+  midtrans_sdk: 1.2.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+    
+dependency_overrides:
+  shared_preferences_android: 2.4.28
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -76,12 +79,16 @@ flutter:
     - assets/splassscreen/Scavenger Hunt.jpg 
     - assets/splassscreen/토끼.jpg
     - assets/splassscreen/golden.jpg
+    - assets/splassscreen/Kucing_splasshscreen.png
     - assets/category/food.jpg 
     - assets/category/Anna Averianova - Pet & Product Photographer _ Outdoor Lifestyle & Brand Visuals in Podgorica, Montenegro.jpg 
     - assets/category/download (76).jpg 
     - assets/category/Kit Banho A Seco Hidratante E Limpa Patas, Orelhas e Lágrimas.jpg 
     - assets/category/Lovely Pets.jpg
     - assets/grooming/download__72_-removebg-preview.png
+    - assets/Login-Regis.png
+    - assets/Logo.png
+    - assets/profile_cover.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
