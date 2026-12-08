@@ -91,14 +91,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
     try {
       _midtrans = await MidtransSDK.init(
         config: MidtransConfig(
-          clientKey: 'Mid-client-jh3EKohmrwCxJTQ7',
+          clientKey: 'SB-Mid-client-jh3EKohmrwCxJTQ7',
           merchantBaseUrl:
-              'https://app.sandbox.midtrans.com/snap/v2/',
+              'https://3zp10c66-5000.asse.devtunnels.ms/api/v1/',
+          enableLog: true,
         ),
       );
 
       _midtrans?.setTransactionFinishedCallback((result) {
-        debugPrint('PRODUCT MIDTRANS STATUS: ${result.status}');
+        debugPrint('PRODUCT MIDTRANS RESULT: $result');
 
         if (!mounted) return;
 
