@@ -20,18 +20,136 @@ class _GroomingPageState extends State<GroomingPage> {
   bool isLoading = true;
   String searchQuery = '';
 
+  List<Map<String, dynamic>> myBookings = [];
+  bool isBookingLoading = true;
+
   int selectedTab = 0;
 
   @override
   void initState() {
     super.initState();
     fetchGrooming();
+    fetchMyBookings();
   }
 
   @override
   void dispose() {
     searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> fetchMyBookings() async {
+    try {
+      final response = await ApiServices.get('/booking');
+
+      if (response is Map && response['success'] == true) {
+        final data = response['data'];
+
+        if (!mounted) return;
+
+        setState(() {
+          myBookings = data is List
+              ? data
+                  .whereType<Map>()
+                  .map((item) => Map<String, dynamic>.from(item))
+                  .where((booking) {
+                    final status =
+                        booking['status']?.toString().toLowerCase();
+
+                    return [
+                      'pending',
+                      'confirmed',
+                      'processing',
+                    ].contains(status);
+                  }).toList()
+              : [];
+
+          isBookingLoading = false;
+        });
+      } else {
+        throw Exception('Failed to load grooming bookings');
+      }
+    } catch (e) {
+      debugPrint('ERROR MY GROOMING: $e');
+
+      if (!mounted) return;
+
+      setState(() {
+        isBookingLoading = false;
+      });
+    }
+  }
+
+  String formatBookingDate(dynamic value) {
+    if (value == null) return '-';
+
+    final date = DateTime.tryParse(value.toString())?.toLocal();
+
+    if (date == null) return '-';
+
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+
+    return '${date.day.toString().padLeft(2, '0')} '
+        '${months[date.month - 1]} ${date.year}';
+  }
+
+  String formatBookingTime(dynamic value) {
+    if (value == null) return '-';
+
+    final date = DateTime.tryParse(value.toString())?.toLocal();
+
+    if (date == null) return '-';
+
+    return '${date.hour.toString().padLeft(2, '0')}:'
+        '${date.minute.toString().padLeft(2, '0')}';
+  }
+
+  String formatBookingPrice(dynamic value) {
+    final price = double.tryParse(value?.toString() ?? '0') ?? 0;
+
+    return 'Rp ${price.toInt().toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => '.',
+    )}';
+  }
+
+  Color getBookingStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return const Color(0xFFF28C52);
+      case 'confirmed':
+        return const Color(0xFF39966B);
+      case 'processing':
+        return const Color(0xFF5687C7);
+      default:
+        return Colors.grey;
+    }
+  }
+
+  String getBookingStatusLabel(String status) {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return 'Pending';
+      case 'confirmed':
+        return 'Confirmed';
+      case 'processing':
+        return 'Processing';
+      default:
+        return status;
+    }
   }
 
   // GET GROOMING SERVICES
@@ -85,9 +203,17 @@ class _GroomingPageState extends State<GroomingPage> {
 
   // FILTER SEARCH
   List<Map<String, dynamic>> get filteredServices {
+    final query = searchQuery.trim().toLowerCase();
+
+    if (query.isEmpty) return services;
+
     return services.where((service) {
-      final name = service['name']?.toString().toLowerCase() ?? '';
-      return name.contains(searchQuery.toLowerCase());
+      final name = (service['name'] ?? '').toString().toLowerCase();
+      final description = (service['description'] ?? '')
+          .toString()
+          .toLowerCase();
+
+      return name.contains(query) || description.contains(query);
     }).toList();
   }
 
@@ -232,12 +358,18 @@ class _GroomingPageState extends State<GroomingPage> {
     }
 
     if (displayedServices.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(30),
+          padding: const EdgeInsets.all(30),
           child: Text(
-            'Layanan grooming belum tersedia',
-            style: TextStyle(color: Colors.grey),
+            searchQuery.trim().isNotEmpty
+                ? 'No grooming services found'
+                : 'Grooming services are not available yet',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.grey,
+              fontSize: 13,
+            ),
           ),
         ),
       );
@@ -265,58 +397,224 @@ class _GroomingPageState extends State<GroomingPage> {
 
   // MY GROOMING CONTENT
   Widget buildMyGrooming() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Track Your Grooming',
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF754326),
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Keep track of your pet grooming bookings '
-            'and their progress.',
-            style: TextStyle(
-              fontSize: 12,
-              height: 1.5,
-              color: Colors.black54,
-            ),
-          ),
-          const SizedBox(height: 35),
+    if (isBookingLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 40),
+        child: Center(
+          child: CircularProgressIndicator(color: Color(0xFFF28C52)),
+        ),
+      );
+    }
 
-          Center(
-            child: Column(
-              children: [
-                Container(
-                  width: 115,
-                  height: 115,
-                  child: const Icon(
-                    Icons.pets_rounded,
-                    size: 55,
-                    color: Color(0xFFF28C52),
-                  ),
+    if (myBookings.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 35),
+        child: Center(
+          child: Column(
+            children: [
+              Icon(
+                Icons.pets_outlined,
+                size: 45,
+                color: orange.withOpacity(0.6),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'No Grooming Bookings',
+                style: TextStyle(
+                  color: Color(0xFF754326),
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
                 ),
-                const SizedBox(height: 5),
-                const Text(
-                  'No Grooming Bookings',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF754326),
-                  ),
+              ),
+              const SizedBox(height: 5),
+              const Text(
+                'Your grooming bookings will appear here',
+                style: TextStyle(
+                  color: Colors.black45,
+                  fontSize: 11,
                 ),
-                const SizedBox(height: 8),
-                
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15),
+      child: Column(
+        children: myBookings.map((booking) {
+          final status = booking['status']?.toString() ?? 'pending';
+          final serviceName = booking['serviceName']?.toString() ?? 'Grooming Service';
+          final petName = booking['petName']?.toString() ?? 'Pet';
+          final imageUrl = booking['serviceImage']?.toString() ?? '';
+          final statusColor = getBookingStatusColor(status);
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(
+                color: const Color(0xFFF0E5DD),
+                width: 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF754326).withOpacity(0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
               ],
             ),
-          ),
-        ],
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: SizedBox(
+                    width: 105,
+                    height: 135,
+                    child: imageUrl.isNotEmpty
+                        ? Image.network(
+                            imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                color: const Color(0xFFFFE6D6),
+                                child: const Icon(
+                                  Icons.pets,
+                                  color: Color(0xFFF28C52),
+                                ),
+                              );
+                            },
+                          )
+                        : Container(
+                            color: const Color(0xFFFFE6D6),
+                            child: const Icon(
+                              Icons.pets,
+                              color: Color(0xFFF28C52),
+                              size: 35,
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: SizedBox(
+                    height: 135,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                serviceName,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFF754326),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: statusColor.withOpacity(0.13),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                getBookingStatusLabel(status),
+                                style: TextStyle(
+                                  color: statusColor,
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          petName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.black54,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          formatBookingPrice(booking['totalPrice']),
+                          style: const TextStyle(
+                            color: Color(0xFFF28C52),
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(
+                          height: 1,
+                          color: const Color(0xFFF1E8E2),
+                        ),
+                        const SizedBox(height: 7),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.calendar_today_outlined,
+                              size: 12,
+                              color: Color(0xFFF28C52),
+                            ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                formatBookingDate(booking['bookingDate']),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFF754326),
+                                  fontSize: 9,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.access_time,
+                              size: 12,
+                              color: Color(0xFFF28C52),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              formatBookingTime(booking['bookingDate']),
+                              style: const TextStyle(
+                                color: Color(0xFF754326),
+                                fontSize: 9,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }).toList(),
       ),
     );
   }
@@ -354,6 +652,7 @@ class _GroomingPageState extends State<GroomingPage> {
                       Expanded(
                         child: TextField(
                           controller: searchController,
+                          textInputAction: TextInputAction.search,
                           onChanged: (value) {
                             setState(() {
                               searchQuery = value;
@@ -366,9 +665,24 @@ class _GroomingPageState extends State<GroomingPage> {
                               color: Colors.grey,
                             ),
                             border: InputBorder.none,
+                            isDense: true,
                           ),
                         ),
                       ),
+                      if (searchQuery.isNotEmpty)
+                        GestureDetector(
+                          onTap: () {
+                            searchController.clear();
+                            setState(() {
+                              searchQuery = '';
+                            });
+                          },
+                          child: const Icon(
+                            Icons.close,
+                            size: 19,
+                            color: Colors.grey,
+                          ),
+                        ),
                     ],
                   ),
                 ),

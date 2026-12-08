@@ -317,12 +317,16 @@ static Future<Map<String, dynamic>> getProfile() async {
   // UPDATE PROFILE
   static Future<Map<String, dynamic>> updateProfile({
     required String username,
+    String? bio,
     Uint8List? imageBytes,
     String? imageName,
   }) async {
     final response = await updateImage(
       '/users/profile',
-      {'username': username},
+      {
+        'username': username,
+        'bio': bio ?? '',
+      },
       imageBytes: imageBytes,
       imageName: imageName,
     );
@@ -454,6 +458,48 @@ static Future<Map<String, dynamic>> getProfile() async {
     }
 
     throw Exception('Pesanan tidak ditemukan');
+  }
+
+  // MENGAMBIL BOOKING AKTIF USER
+  static Future<List<Map<String, dynamic>>> getMyGroomingBookings() async {
+    final response = await get('/booking');
+
+    if (response is Map && response['success'] == true) {
+      final data = response['data'];
+
+      if (data is List) {
+        return data
+            .map((item) => Map<String, dynamic>.from(item))
+            .where((booking) {
+              final status = booking['status']?.toString().toLowerCase();
+
+              return [
+                'pending',
+                'confirmed',
+                'processing',
+              ].contains(status);
+            }).toList();
+      }
+    }
+
+    throw Exception('Gagal mengambil booking grooming');
+  }
+
+  // MENGAMBIL GROOMING HISTORY USER
+  static Future<List<Map<String, dynamic>>> getGroomingHistory() async {
+    final response = await get('/booking/history');
+
+    if (response is Map && response['success'] == true) {
+      final data = response['data'];
+
+      if (data is List) {
+        return data
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+      }
+    }
+
+    throw Exception('Gagal mengambil grooming history');
   }
 
 }

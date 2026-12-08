@@ -318,11 +318,19 @@ class _CartPageState extends State<CartPage> {
         builder: (context, items, child) {
           return Container(
             padding: const EdgeInsets.fromLTRB(20, 15, 20, 20),
-            decoration: const BoxDecoration(
-              color: Color.fromARGB(255, 255, 255, 255),
-              borderRadius: BorderRadius.vertical(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(22),
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.10),
+                  blurRadius: 15,
+                  spreadRadius: 1,
+                  offset: const Offset(0, -4),
+                ),
+              ],
             ),
             child: SafeArea(
               child: Row(

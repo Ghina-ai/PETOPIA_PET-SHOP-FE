@@ -348,35 +348,45 @@ class _UserHomepageState extends State<UserHomepage> {
                         ],
                       ),
                       child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.search,
-                                color: Color(0xFF999999),
-                                size: 22,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: TextField(
-                                  controller: searchController,
-                                  textAlignVertical: TextAlignVertical.center,
-                                  onChanged: (value) {
-                                    setState(() {
-                                      searchQuery = value;
-                                    });
-                                  },
-                                  decoration: const InputDecoration(
-                                    hintText: 'Search food, toys, and pet care',
-                                    hintStyle: TextStyle(
-                                      fontSize: 12,
-                                      color: Color(0xFF999999),
-                                    ),
-                                    border: InputBorder.none,
-                                    isDense: true,
-                                    contentPadding: EdgeInsets.zero,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.search,
+                            color: Color(0xFF999999),
+                            size: 22,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: SizedBox(
+                              height: 26,
+                              child: TextField(
+                                controller: searchController,
+                                textAlignVertical: TextAlignVertical.center,
+                                textInputAction: TextInputAction.search,
+                                onChanged: (value) {
+                                  setState(() {
+                                    searchQuery = value;
+                                  });
+                                },
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF754326),
+                                ),
+                                decoration: const InputDecoration(
+                                  hintText: 'Search food, toys, and pet care',
+                                  hintStyle: TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF999999),
                                   ),
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.zero,
                                 ),
                               ),
+                            ),
+                          ),
                           if (searchQuery.isNotEmpty)
                             IconButton(
                               onPressed: () {

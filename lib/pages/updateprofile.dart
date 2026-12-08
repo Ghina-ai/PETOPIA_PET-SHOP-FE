@@ -22,6 +22,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   static const Color brown = Color(0xFF754326);
 
   final usernameController = TextEditingController();
+  final bioController = TextEditingController();
   final picker = ImagePicker();
 
   Uint8List? imageBytes;
@@ -31,17 +32,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
   @override
   void initState() {
     super.initState();
+
     usernameController.text =
         widget.user['username']?.toString() ?? '';
+
+    bioController.text =
+        widget.user['bio']?.toString() ?? '';
   }
 
   @override
   void dispose() {
     usernameController.dispose();
+    bioController.dispose();
     super.dispose();
   }
 
-  // PILIH SUMBER FOTO
   Future<void> showImageSource() async {
     showModalBottomSheet(
       context: context,
@@ -66,9 +71,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 const Text(
                   'Change Profile Photo',
                   style: TextStyle(
@@ -77,9 +80,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 ListTile(
                   leading: const CircleAvatar(
                     backgroundColor: peach,
@@ -97,7 +98,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     pickImage(ImageSource.camera);
                   },
                 ),
-
                 ListTile(
                   leading: const CircleAvatar(
                     backgroundColor: peach,
@@ -115,7 +115,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     pickImage(ImageSource.gallery);
                   },
                 ),
-
                 const SizedBox(height: 10),
               ],
             ),
@@ -125,7 +124,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  // AMBIL FOTO
   Future<void> pickImage(ImageSource source) async {
     try {
       final pickedFile = await picker.pickImage(
@@ -155,9 +153,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
   }
 
-  // SAVE PROFILE
   Future<void> saveProfile() async {
     final username = usernameController.text.trim();
+    final bio = bioController.text.trim();
 
     if (username.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -173,6 +171,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     try {
       final updatedUser = await ApiServices.updateProfile(
         username: username,
+        bio: bio,
         imageBytes: imageBytes,
         imageName: imageName,
       );
@@ -198,6 +197,53 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
   }
 
+  InputDecoration inputDecoration({
+    required String hint,
+    required IconData icon,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: Icon(
+        icon,
+        color: orange,
+      ),
+      filled: true,
+      fillColor: const Color(0xFFFFFAF6),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(
+          color: Color(0xFFF1E6DE),
+        ),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(
+          color: Color(0xFFF1E6DE),
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(
+          color: orange,
+          width: 1.5,
+        ),
+      ),
+    );
+  }
+
+  Widget buildLabel(String text) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: brown,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentImage =
@@ -218,7 +264,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
         ),
         centerTitle: true,
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -259,7 +304,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                 color: orange,
                               ),
                   ),
-
                   Positioned(
                     right: 0,
                     bottom: 0,
@@ -287,26 +331,36 @@ class _EditProfilePageState extends State<EditProfilePage> {
             const SizedBox(height: 35),
 
             // USERNAME
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Username',
-                style: TextStyle(
-                  color: brown,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-
+            buildLabel('Username'),
             const SizedBox(height: 9),
 
             TextField(
               controller: usernameController,
+              decoration: inputDecoration(
+                hint: 'Enter your username',
+                icon: Icons.person_outline,
+              ),
+            ),
+
+            const SizedBox(height: 22),
+
+            // BIO
+            buildLabel('Bio'),
+            const SizedBox(height: 9),
+
+            TextField(
+              controller: bioController,
+              maxLines: 4,
+              maxLength: 150,
               decoration: InputDecoration(
-                hintText: 'Enter your username',
-                prefixIcon: const Icon(
-                  Icons.person_outline,
-                  color: orange,
+                hintText: 'Tell us a little about yourself...',
+                alignLabelWithHint: true,
+                prefixIcon: const Padding(
+                  padding: EdgeInsets.only(bottom: 55),
+                  child: Icon(
+                    Icons.edit_note,
+                    color: orange,
+                  ),
                 ),
                 filled: true,
                 fillColor: const Color(0xFFFFFAF6),
@@ -332,42 +386,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
             ),
 
-            const SizedBox(height: 22),
-
-            // EMAIL - READ ONLY
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Email Address',
-                style: TextStyle(
-                  color: brown,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 9),
-
-            TextField(
-              readOnly: true,
-              controller: TextEditingController(
-                text: widget.user['email']?.toString() ?? '',
-              ),
-              decoration: InputDecoration(
-                prefixIcon: const Icon(
-                  Icons.email_outlined,
-                  color: Colors.grey,
-                ),
-                filled: true,
-                fillColor: const Color(0xFFF5F5F5),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 35),
+            const SizedBox(height: 25),
 
             // SAVE BUTTON
             SizedBox(

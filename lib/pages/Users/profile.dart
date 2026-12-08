@@ -13,6 +13,11 @@ const Color _pageBg = Color.fromARGB(255, 255, 255, 255);
 const Color _gradientTop = Color(0xFFFFB27A);
 const Color _red = Color(0xFFD32F2F);
 
+const Color _purple = Color(0xFF8054B5);
+const Color _purpleBorder = Color(0xFFC9B5E8);
+const Color _inactiveBorder = Color(0xFFEAEAEA);
+const Color _inactiveText = Color(0xFF929292);
+
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
@@ -23,14 +28,14 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   late Future<Map<String, dynamic>> userFuture;
   late Future<List<Map<String, dynamic>>> petsFuture;
-  late Future<List<Map<String, dynamic>>> transactionsFuture;
+  late Future<int> activityCountFuture;
 
   @override
   void initState() {
     super.initState();
     userFuture = ApiServices.getProfile();
     petsFuture = getMyPets();
-    transactionsFuture = getTransactions();
+    activityCountFuture = getActivityCount();
   }
 
   Future<List<Map<String, dynamic>>> getMyPets() async {
@@ -60,9 +65,7 @@ class _ProfilePageState extends State<ProfilePage> {
       final data = response['data'];
 
       if (data is List) {
-        return data
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
+        return data.map((item) => Map<String, dynamic>.from(item)).toList();
       }
     }
 
@@ -76,13 +79,20 @@ class _ProfilePageState extends State<ProfilePage> {
       final data = response['data'];
 
       if (data is List) {
-        return data
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
+        return data.map((item) => Map<String, dynamic>.from(item)).toList();
       }
     }
 
     throw Exception('Gagal mengambil grooming history');
+  }
+
+  Future<int> getActivityCount() async {
+    final results = await Future.wait([
+      getTransactions(),
+      getGroomingHistory(),
+    ]);
+
+    return results[0].length + results[1].length;
   }
 
   Future<void> _openEditProfile() async {
@@ -93,9 +103,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
       final updatedUser = await Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (context) => EditProfilePage(user: user),
-        ),
+        MaterialPageRoute(builder: (context) => EditProfilePage(user: user)),
       );
 
       if (!context.mounted) return;
@@ -127,15 +135,10 @@ class _ProfilePageState extends State<ProfilePage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: const Text(
           'Log Out',
-          style: TextStyle(
-            color: _brown,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: _brown, fontWeight: FontWeight.bold),
         ),
         content: const Text(
           'Are you sure you want to log out?',
@@ -144,19 +147,13 @@ class _ProfilePageState extends State<ProfilePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: Colors.grey),
-            ),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text(
               'Log Out',
-              style: TextStyle(
-                color: _red,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(color: _red, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -170,10 +167,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
       if (!context.mounted) return;
 
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        '/login',
-        (route) => false,
-      );
+      Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
     } catch (e) {
       if (!context.mounted) return;
 
@@ -190,7 +184,7 @@ class _ProfilePageState extends State<ProfilePage> {
     setState(() {
       userFuture = ApiServices.getProfile();
       petsFuture = getMyPets();
-      transactionsFuture = getTransactions();
+      activityCountFuture = getActivityCount();
     });
 
     try {
@@ -290,39 +284,24 @@ class _ProfilePageState extends State<ProfilePage> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => MyPetsPage(
-                                    loader: getMyPets,
-                                  ),
+                                  builder: (context) =>
+                                      MyPetsPage(loader: getMyPets),
                                 ),
                               );
                             },
                           ),
                           _divider(),
                           _menuRow(
-                            icon: Icons.receipt_long_outlined,
-                            title: 'Transactions',
-                            trailing: _countText(transactionsFuture),
+                            icon: Icons.calendar_month_outlined,
+                            title: 'My History',
+                            trailing: _intCountText(activityCountFuture),
                             onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => TransactionsPage(
-                                    loader: getTransactions,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                          _divider(),
-                          _menuRow(
-                            icon: Icons.content_cut_outlined,
-                            title: 'Grooming History',
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => GroomingHistoryPage(
-                                    loader: getGroomingHistory,
+                                  builder: (context) => MyActivityPage(
+                                    transactionLoader: getTransactions,
+                                    groomingLoader: getGroomingHistory,
                                   ),
                                 ),
                               );
@@ -367,11 +346,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                               child: Row(
                                 children: [
-                                  Icon(
-                                    Icons.logout,
-                                    color: _red,
-                                    size: 24,
-                                  ),
+                                  Icon(Icons.logout, color: _red, size: 24),
                                   SizedBox(width: 16),
                                   Text(
                                     'Log Out',
@@ -424,17 +399,10 @@ class _ProfilePageState extends State<ProfilePage> {
               ? Image.network(
                   image,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(
-                    Icons.person,
-                    size: 50,
-                    color: _orange,
-                  ),
+                  errorBuilder: (_, __, ___) =>
+                      const Icon(Icons.person, size: 50, color: _orange),
                 )
-              : const Icon(
-                  Icons.person,
-                  size: 50,
-                  color: _orange,
-                ),
+              : const Icon(Icons.person, size: 50, color: _orange),
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -457,10 +425,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 user['email']?.toString() ?? '-',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _brown,
-                  fontSize: 13,
-                ),
+                style: const TextStyle(color: _brown, fontSize: 13),
               ),
               if (role.isNotEmpty) ...[
                 const SizedBox(height: 4),
@@ -479,11 +444,7 @@ class _ProfilePageState extends State<ProfilePage> {
         IconButton(
           onPressed: _openEditProfile,
           tooltip: 'Edit Profile',
-          icon: const Icon(
-            Icons.edit_outlined,
-            color: _brown,
-            size: 22,
-          ),
+          icon: const Icon(Icons.edit_outlined, color: _brown, size: 22),
         ),
       ],
     );
@@ -509,21 +470,11 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _card({required List<Widget> children}) {
-    return Column(
-      children: [
-        _divider(),
-        ...children,
-        _divider(),
-      ],
-    );
+    return Column(children: [_divider(), ...children, _divider()]);
   }
 
   Widget _divider() {
-    return const Divider(
-      color: _line,
-      height: 1,
-      thickness: 1,
-    );
+    return const Divider(color: _line, height: 1, thickness: 1);
   }
 
   Widget _infoRow({
@@ -532,10 +483,7 @@ class _ProfilePageState extends State<ProfilePage> {
     required String value,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 2,
-        vertical: 14,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 14),
       child: Row(
         children: [
           Icon(icon, color: _brown, size: 24),
@@ -546,10 +494,7 @@ class _ProfilePageState extends State<ProfilePage> {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -577,10 +522,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 2,
-          vertical: 15,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 15),
         child: Row(
           children: [
             Icon(icon, color: _brown, size: 24),
@@ -595,15 +537,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
             ),
-            if (trailing != null) ...[
-              trailing,
-              const SizedBox(width: 8),
-            ],
-            const Icon(
-              Icons.chevron_right,
-              color: Colors.grey,
-              size: 22,
-            ),
+            if (trailing != null) ...[trailing, const SizedBox(width: 8)],
+            const Icon(Icons.chevron_right, color: Colors.grey, size: 22),
           ],
         ),
       ),
@@ -615,26 +550,36 @@ class _ProfilePageState extends State<ProfilePage> {
       future: future,
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const SizedBox();
-
-        return Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 9,
-            vertical: 3,
-          ),
-          decoration: BoxDecoration(
-            color: _peach,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            snapshot.data!.length.toString(),
-            style: const TextStyle(
-              color: _orangeText,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        );
+        return _countBadge(snapshot.data!.length);
       },
+    );
+  }
+
+  Widget _intCountText(Future<int> future) {
+    return FutureBuilder<int>(
+      future: future,
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const SizedBox();
+        return _countBadge(snapshot.data!);
+      },
+    );
+  }
+
+  Widget _countBadge(int count) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: _peach,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        count.toString(),
+        style: const TextStyle(
+          color: _orangeText,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 }
@@ -642,10 +587,7 @@ class _ProfilePageState extends State<ProfilePage> {
 class MyPetsPage extends StatefulWidget {
   final Future<List<Map<String, dynamic>>> Function() loader;
 
-  const MyPetsPage({
-    super.key,
-    required this.loader,
-  });
+  const MyPetsPage({super.key, required this.loader});
 
   @override
   State<MyPetsPage> createState() => _MyPetsPageState();
@@ -733,7 +675,8 @@ class _MyPetsPageState extends State<MyPetsPage> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: pet['image'] != null &&
+                        child:
+                            pet['image'] != null &&
                                 pet['image'].toString().isNotEmpty
                             ? Image.network(
                                 pet['image'].toString(),
@@ -746,11 +689,7 @@ class _MyPetsPageState extends State<MyPetsPage> {
                                   );
                                 },
                               )
-                            : const Icon(
-                                Icons.pets,
-                                size: 50,
-                                color: _orange,
-                              ),
+                            : const Icon(Icons.pets, size: 50, color: _orange),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -827,39 +766,142 @@ class _MyPetsPageState extends State<MyPetsPage> {
   }
 }
 
-class TransactionsPage extends StatefulWidget {
-  final Future<List<Map<String, dynamic>>> Function() loader;
+class _ActivityData {
+  final List<Map<String, dynamic>> transactions;
+  final List<Map<String, dynamic>> grooming;
 
-  const TransactionsPage({
+  const _ActivityData({required this.transactions, required this.grooming});
+}
+
+class MyActivityPage extends StatefulWidget {
+  final Future<List<Map<String, dynamic>>> Function() transactionLoader;
+  final Future<List<Map<String, dynamic>>> Function() groomingLoader;
+
+  const MyActivityPage({
     super.key,
-    required this.loader,
+    required this.transactionLoader,
+    required this.groomingLoader,
   });
 
   @override
-  State<TransactionsPage> createState() => _TransactionsPageState();
+  State<MyActivityPage> createState() => _MyActivityPageState();
 }
 
-class _TransactionsPageState extends State<TransactionsPage> {
-  late Future<List<Map<String, dynamic>>> transactionsFuture;
+class _MyActivityPageState extends State<MyActivityPage> {
+  late Future<_ActivityData> activityFuture;
+
+  DateTime focusedDate = DateTime.now();
+  DateTime? selectedDate;
+
+  final Color activeColor = _orangeText;
+  final Color activeBorder = _orange;
+  final Color inactiveColor = const Color(0xFF929292);
+  final Color inactiveBorder = const Color(0xFFEAEAEA);
+
+  String selectedCategory = 'transaction';
+
+  Color _statusBg(String status) {
+    switch (status.toLowerCase()) {
+      case 'success':
+      case 'paid':
+      case 'completed':
+        return const Color(0xFFE8F5E9);
+      case 'pending':
+        return const Color(0xFFFFF3E0);
+      case 'failed':
+      case 'cancelled':
+        return const Color(0xFFFFEBEE);
+      default:
+        return const Color(0xFFF5F5F5);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    transactionsFuture = widget.loader();
+    activityFuture = _loadActivities();
   }
 
-  Color _statusBg(String status) {
-    final s = status.toLowerCase();
+  Future<_ActivityData> _loadActivities() async {
+    final results = await Future.wait([
+      widget.transactionLoader(),
+      widget.groomingLoader(),
+    ]);
 
-    if (s == 'success' || s == 'paid' || s == 'settlement') {
-      return const Color(0xFFD9F0E4);
+    final transactions = results[0]
+        .where(
+          (item) =>
+              (item['transactionType']?.toString().toLowerCase() ??
+                  'product') !=
+              'grooming',
+        )
+        .toList();
+
+    return _ActivityData(transactions: transactions, grooming: results[1]);
+  }
+
+  DateTime? _parseDate(dynamic value) {
+    if (value == null) return null;
+
+    final raw = value.toString();
+    final parsed = DateTime.tryParse(raw);
+
+    if (parsed == null) return null;
+
+    if (!raw.contains('T') && !raw.contains(' ')) {
+      return DateTime(parsed.year, parsed.month, parsed.day);
     }
 
-    if (s == 'failed' || s == 'cancelled' || s == 'expire') {
-      return const Color(0xFFFFDDE3);
-    }
+    return parsed.toLocal();
+  }
 
-    return _peach;
+  bool _isSameDate(DateTime? first, DateTime? second) {
+    if (first == null || second == null) return false;
+
+    return first.year == second.year &&
+        first.month == second.month &&
+        first.day == second.day;
+  }
+
+  String _monthName(int month) {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+
+    return months[month - 1];
+  }
+
+  String _formatDate(dynamic value) {
+    final date = _parseDate(value);
+    if (date == null) return '-';
+
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+
+    return '$day/$month/${date.year}';
+  }
+
+  String _formatPrice(dynamic value) {
+    final amount = double.tryParse(value?.toString() ?? '0') ?? 0;
+    final formatted = amount.toInt().toString();
+
+    final result = formatted.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => '.',
+    );
+
+    return 'Rp $result';
   }
 
   Color _statusFg(String status) {
@@ -874,42 +916,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
     }
 
     return _brown;
-  }
-
-  String _formatPrice(dynamic value) {
-    final amount = double.tryParse(value?.toString() ?? '0') ?? 0;
-    final formatted = amount.toInt().toString();
-    final result = formatted.replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (match) => '.',
-    );
-    return 'Rp $result';
-  }
-
-  String _formatDate(dynamic value) {
-    if (value == null) return '-';
-
-    final date = DateTime.tryParse(value.toString());
-    if (date == null) return '-';
-
-    final localDate = date.toLocal();
-    final day = localDate.day.toString().padLeft(2, '0');
-    final month = localDate.month.toString().padLeft(2, '0');
-
-    return '$day/$month/${localDate.year}';
-  }
-
-  String _stageLabel(dynamic value) {
-    switch (value?.toString().toLowerCase()) {
-      case 'dp':
-        return 'Down Payment';
-      case 'lunasan':
-        return 'Final Payment';
-      case 'full':
-        return 'Full Payment';
-      default:
-        return 'Payment';
-    }
   }
 
   String _statusLabel(String status) {
@@ -929,13 +935,682 @@ class _TransactionsPageState extends State<TransactionsPage> {
     }
   }
 
+  String _stageLabel(dynamic value) {
+    switch (value?.toString().toLowerCase()) {
+      case 'dp':
+        return 'Down Payment';
+      case 'lunasan':
+        return 'Final Payment';
+      case 'full':
+        return 'Full Payment';
+      default:
+        return 'Payment';
+    }
+  }
+
+  void _changeMonth(int amount) {
+    setState(() {
+      final nextMonth = DateTime(
+        focusedDate.year,
+        focusedDate.month + amount,
+        1,
+      );
+
+      focusedDate = nextMonth;
+      selectedDate = null;
+    });
+  }
+
+  void _selectDate(DateTime date) {
+    setState(() {
+      if (_isSameDate(selectedDate, date)) {
+        selectedDate = null;
+      } else {
+        selectedDate = date;
+      }
+
+      focusedDate = date;
+    });
+  }
+
+  List<DateTime> _getWeekDates() {
+    final firstDay = DateTime(
+      focusedDate.year,
+      focusedDate.month,
+      focusedDate.day,
+    );
+
+    final sundayOffset = firstDay.weekday % 7;
+    final sunday = firstDay.subtract(Duration(days: sundayOffset));
+
+    return List.generate(7, (index) => sunday.add(Duration(days: index)));
+  }
+
+  List<Map<String, dynamic>> _filterActivities(
+    List<Map<String, dynamic>> activities,
+    String dateField,
+  ) {
+    if (selectedDate == null) return activities;
+
+    return activities.where((activity) {
+      final activityDate = _parseDate(activity[dateField]);
+      return _isSameDate(activityDate, selectedDate);
+    }).toList();
+  }
+
+  Widget _buildCalendar() {
+    final dates = _getWeekDates();
+
+    const weekdays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 17, 16, 17),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: _softBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.035),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.calendar_month_outlined,
+                color: _orange,
+                size: 21,
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  '${_monthName(focusedDate.month)} ${focusedDate.year}',
+                  style: const TextStyle(
+                    color: _brown,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: () => _changeMonth(-1),
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                padding: EdgeInsets.zero,
+                icon: const Icon(Icons.chevron_left, color: _brown, size: 23),
+              ),
+              IconButton(
+                onPressed: () => _changeMonth(1),
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                padding: EdgeInsets.zero,
+                icon: const Icon(Icons.chevron_right, color: _brown, size: 23),
+              ),
+            ],
+          ),
+          const SizedBox(height: 17),
+          Row(
+            children: List.generate(7, (index) {
+              final date = dates[index];
+              final isSelected = _isSameDate(selectedDate, date);
+              final isToday = _isSameDate(DateTime.now(), date);
+
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () => _selectDate(date),
+                  child: Column(
+                    children: [
+                      Text(
+                        weekdays[index],
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        width: 37,
+                        height: 37,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isSelected
+                              ? _orange
+                              : isToday
+                              ? _peach
+                              : const Color(0xFFFFF5EF),
+                        ),
+                        child: Text(
+                          date.day.toString(),
+                          style: TextStyle(
+                            color: isSelected ? Colors.white : _brown,
+                            fontSize: 13,
+                            fontWeight: isSelected || isToday
+                                ? FontWeight.bold
+                                : FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 15),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              selectedDate == null
+                  ? 'Showing all dates'
+                  : 'Selected date: ${_formatDate(selectedDate!.toIso8601String())}',
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryFilters() {
+    return Row(
+      children: [
+        Expanded(
+          child: _filterButton(
+            label: 'Transaction',
+            icon: Icons.receipt_long_outlined,
+            category: 'transaction',
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _filterButton(
+            label: 'Grooming',
+            icon: Icons.pets_outlined,
+            category: 'grooming',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _filterButton({
+    required String label,
+    required IconData icon,
+    required String category,
+  }) {
+    final isActive = selectedCategory == category;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedCategory = category;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(
+            color: isActive ? _orangeText : _orange,
+            width: 1.2,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 21, color: isActive ? _orangeText : _orange),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: isActive ? _orangeText : _orange,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTransactionCard(Map<String, dynamic> transaction) {
+    final status = transaction['paymentStatus']?.toString() ?? 'pending';
+    final amount = transaction['amount'] ?? 0;
+    final date = transaction['paidAt'] ?? transaction['createdAt'];
+
+    final items = transaction['items'] is List
+        ? transaction['items'] as List
+        : [];
+
+    final firstProduct = items.isNotEmpty && items.first is Map
+        ? Map<String, dynamic>.from(items.first as Map)
+        : <String, dynamic>{};
+
+    final productImage =
+        firstProduct['productImage']?.toString() ??
+        firstProduct['image']?.toString() ??
+        '';
+
+    dynamic categoryData =
+        firstProduct['category'] ??
+        firstProduct['categoryName'] ??
+        firstProduct['categoryTitle'];
+
+    String category = '';
+
+    if (categoryData is Map) {
+      category =
+          (categoryData['title'] ??
+                  categoryData['name'] ??
+                  categoryData['categoryName'] ??
+                  '')
+              .toString();
+    } else {
+      category = categoryData?.toString() ?? '';
+    }
+
+    final productName =
+        (firstProduct['productName'] ??
+                firstProduct['product_name'] ??
+                firstProduct['name'] ??
+                'Product')
+            .toString();
+
+    final quantity = firstProduct['quantity'] ?? 1;
+    final description = firstProduct['description']?.toString() ?? '';
+
+    final shortDescription = description.length > 85
+        ? '${description.substring(0, 82)}...'
+        : description;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: _softBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 76,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: _peach,
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: productImage.isNotEmpty
+                    ? Image.network(
+                        productImage,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.shopping_bag_outlined,
+                          color: _orange,
+                          size: 30,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.shopping_bag_outlined,
+                        color: _orange,
+                        size: 30,
+                      ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            category.isNotEmpty ? category : '-',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: _orangeText,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _statusBg(status),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            _statusLabel(status),
+                            style: TextStyle(
+                              color: _statusFg(status),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      productName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: _brown,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      '${quantity}x',
+                      style: const TextStyle(
+                        color: _orangeText,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (shortDescription.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Text(
+              shortDescription,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.grey,
+                fontSize: 12,
+                height: 1.4,
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 13),
+          const Divider(color: _line, height: 1),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                _formatDate(date),
+                style: const TextStyle(color: Colors.grey, fontSize: 12),
+              ),
+              Text(
+                _formatPrice(amount),
+                style: const TextStyle(
+                  color: _brown,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGroomingCard(Map<String, dynamic> booking) {
+    final petName = booking['petName']?.toString() ?? 'Pet';
+    final petType = booking['petType']?.toString() ?? '';
+    final petBreed = booking['petBreed']?.toString() ?? '';
+    final serviceName = booking['serviceName']?.toString() ?? 'Grooming';
+    final serviceDescription = booking['serviceDescription']?.toString() ?? '';
+    final employeeNotes = booking['employeeNotes']?.toString() ?? '';
+    final image = booking['petImage']?.toString() ?? '';
+    final date = booking['bookingDate'];
+    final price = booking['totalPrice'] ?? 0;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: _softBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  color: _peach,
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: image.isNotEmpty
+                    ? Image.network(
+                        image,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) {
+                          return const Icon(
+                            Icons.pets,
+                            color: _orange,
+                            size: 32,
+                          );
+                        },
+                      )
+                    : const Icon(Icons.pets, color: _orange, size: 32),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      petName,
+                      style: const TextStyle(
+                        color: _brown,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      [
+                        petType,
+                        petBreed,
+                      ].where((value) => value.isNotEmpty).join(' • '),
+                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    ),
+                    const SizedBox(height: 7),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD9F0E4),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'Completed',
+                        style: TextStyle(
+                          color: Color(0xFF1F5C41),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(color: _line, height: 1),
+          const SizedBox(height: 12),
+          const Text(
+            'Grooming Service',
+            style: TextStyle(color: Colors.grey, fontSize: 12),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            serviceName,
+            style: const TextStyle(
+              color: _brown,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (serviceDescription.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              serviceDescription,
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+          ],
+          if (employeeNotes.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'Employee Notes',
+              style: TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              employeeNotes,
+              style: const TextStyle(color: _brown, fontSize: 12),
+            ),
+          ],
+          const SizedBox(height: 12),
+          const Divider(color: _line, height: 1),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                _formatDate(date),
+                style: const TextStyle(color: Colors.grey, fontSize: 12),
+              ),
+              Text(
+                _formatPrice(price),
+                style: const TextStyle(
+                  color: _brown,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActivityContent(_ActivityData data) {
+    final isTransaction = selectedCategory == 'transaction';
+
+    final activities = isTransaction
+        ? _filterActivities(data.transactions, 'paidAt')
+        : _filterActivities(data.grooming, 'bookingDate');
+
+    final title = isTransaction ? 'Transaction History' : 'Grooming History';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  color: _brown,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            Text(
+              '${activities.length} ${activities.length == 1 ? 'activity' : 'activities'}',
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        if (activities.isEmpty)
+          _EmptyContent(
+            icon: selectedDate == null
+                ? (isTransaction
+                      ? Icons.receipt_long_outlined
+                      : Icons.pets_outlined)
+                : Icons.calendar_today_outlined,
+            title: selectedDate == null
+                ? (isTransaction
+                      ? 'No Transactions Yet'
+                      : 'No Grooming History Yet')
+                : 'No Activity on This Date',
+            subtitle: selectedDate == null
+                ? (isTransaction
+                      ? 'Your product transactions will appear here.'
+                      : 'Your grooming history will appear here.')
+                : 'Try selecting another date.',
+          )
+        else
+          ...activities.map((activity) {
+            if (isTransaction) {
+              return _buildTransactionCard(activity);
+            }
+
+            return _buildGroomingCard(activity);
+          }),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _pageBg,
-      appBar: _subAppBar('Transactions'),
-      body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: transactionsFuture,
+      appBar: _subAppBar('My History'),
+      body: FutureBuilder<_ActivityData>(
+        future: activityFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
@@ -946,18 +1621,18 @@ class _TransactionsPageState extends State<TransactionsPage> {
           if (snapshot.hasError) {
             return const _EmptyContent(
               icon: Icons.error_outline,
-              title: 'Failed to Load Transactions',
+              title: 'Failed to Load Activity',
               subtitle: 'Please try again later.',
             );
           }
 
-          final transactions = snapshot.data ?? [];
+          final data = snapshot.data;
 
-          if (transactions.isEmpty) {
+          if (data == null) {
             return const _EmptyContent(
-              icon: Icons.receipt_long_outlined,
-              title: 'No Transactions Yet',
-              subtitle: 'Your purchase history will appear here.',
+              icon: Icons.history,
+              title: 'No Activity Yet',
+              subtitle: 'Your activity will appear here.',
             );
           }
 
@@ -965,533 +1640,20 @@ class _TransactionsPageState extends State<TransactionsPage> {
             color: _orange,
             onRefresh: () async {
               setState(() {
-                transactionsFuture = widget.loader();
+                activityFuture = _loadActivities();
               });
-              await transactionsFuture;
+              await activityFuture;
             },
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              itemCount: transactions.length,
-              itemBuilder: (context, index) {
-                final transaction = transactions[index];
-
-                final type =
-                    transaction['transactionType']?.toString() ?? 'product';
-                final isGrooming = type == 'grooming';
-
-                final title = transaction['title']?.toString() ??
-                    (isGrooming ? 'Grooming' : 'Product Purchase');
-
-                final description =
-                    transaction['description']?.toString() ?? '';
-
-                final status =
-                    transaction['paymentStatus']?.toString() ?? 'pending';
-
-                final stage = transaction['paymentStage'];
-                final amount = transaction['amount'] ?? 0;
-                final date =
-                    transaction['paidAt'] ?? transaction['createdAt'];
-
-                final items = transaction['items'] is List
-                    ? transaction['items'] as List
-                    : [];
-
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 14),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: _softBorder),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          if (isGrooming)
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: _peach,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: transaction['petImage'] != null &&
-                                    transaction['petImage'].toString().isNotEmpty
-                                ? Image.network(
-                                    transaction['petImage'].toString(),
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) {
-                                      return const Icon(
-                                        Icons.pets,
-                                        color: _orange,
-                                        size: 24,
-                                      );
-                                    },
-                                  )
-                                : const Icon(
-                                    Icons.pets,
-                                    color: _orange,
-                                    size: 24,
-                                  ),
-                          )                        else
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: _peach,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: items.isNotEmpty &&
-                                    items.first['productImage'] != null &&
-                                    items.first['productImage'].toString().isNotEmpty
-                                ? Image.network(
-                                    items.first['productImage'].toString(),
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) {
-                                      return const Icon(
-                                        Icons.shopping_bag_outlined,
-                                        color: _orange,
-                                        size: 24,
-                                      );
-                                    },
-                                  )
-                                : const Icon(
-                                    Icons.shopping_bag_outlined,
-                                    color: _orange,
-                                    size: 24,
-                                  ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  isGrooming
-                                      ? 'Grooming'
-                                      : 'Product Purchase',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: _brown,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _statusBg(status),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              _statusLabel(status),
-                              style: TextStyle(
-                                color: _statusFg(status),
-                                fontWeight: FontWeight.w600,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      if (isGrooming) ...[
-                        Text(
-                          'Pet: $description',
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          _stageLabel(stage),
-                          style: const TextStyle(
-                            color: _orangeText,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ] else if (items.isNotEmpty) ...[
-                        const Text(
-                          'Products',
-                          style: TextStyle(
-                            color: _brown,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        ...items.map((item) {
-                          final product =
-                              Map<String, dynamic>.from(item as Map);
-                          final name =
-                              product['productName']?.toString() ?? 'Product';
-                          final quantity = product['quantity'] ?? 0;
-
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  '• ',
-                                  style: TextStyle(
-                                    color: _orange,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    '$name (x$quantity)',
-                                    style: const TextStyle(
-                                      color: Colors.grey,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
-                      ] else if (description.isNotEmpty) ...[
-                        Text(
-                          description,
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 10),
-                      const Divider(color: _line, height: 1),
-                      const SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            _formatDate(date),
-                            style: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 12,
-                            ),
-                          ),
-                          Text(
-                            _formatPrice(amount),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: _brown,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class GroomingHistoryPage extends StatefulWidget {
-  final Future<List<Map<String, dynamic>>> Function() loader;
-
-  const GroomingHistoryPage({
-    super.key,
-    required this.loader,
-  });
-
-  @override
-  State<GroomingHistoryPage> createState() => _GroomingHistoryPageState();
-}
-
-class _GroomingHistoryPageState extends State<GroomingHistoryPage> {
-  late Future<List<Map<String, dynamic>>> historyFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    historyFuture = widget.loader();
-  }
-
-  String _formatPrice(dynamic value) {
-    final amount = double.tryParse(value?.toString() ?? '0') ?? 0;
-    final formatted = amount.toInt().toString();
-    final result = formatted.replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (match) => '.',
-    );
-    return 'Rp $result';
-  }
-
-  String _formatDate(dynamic value) {
-    if (value == null) return '-';
-
-    final date = DateTime.tryParse(value.toString());
-    if (date == null) return '-';
-
-    final localDate = date.toLocal();
-    final day = localDate.day.toString().padLeft(2, '0');
-    final month = localDate.month.toString().padLeft(2, '0');
-
-    return '$day/$month/${localDate.year}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 255, 255, 255),
-      appBar: _subAppBar('Grooming History'),
-      body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: historyFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(color: _orange),
-            );
-          }
-
-          if (snapshot.hasError) {
-            return const _EmptyContent(
-              icon: Icons.error_outline,
-              title: 'Failed to Load History',
-              subtitle: 'Please try again later.',
-            );
-          }
-
-          final history = snapshot.data ?? [];
-
-          if (history.isEmpty) {
-            return const _EmptyContent(
-              icon: Icons.content_cut_outlined,
-              title: 'No Grooming History',
-              subtitle: 'Your completed grooming bookings will appear here.',
-            );
-          }
-
-          return RefreshIndicator(
-            color: _orange,
-            onRefresh: () async {
-              setState(() {
-                historyFuture = widget.loader();
-              });
-              await historyFuture;
-            },
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              itemCount: history.length,
-              itemBuilder: (context, index) {
-                final booking = history[index];
-                final petName = booking['petName']?.toString() ?? 'Pet';
-                final petType = booking['petType']?.toString() ?? '';
-                final petBreed = booking['petBreed']?.toString() ?? '';
-                final serviceName = booking['serviceName']?.toString() ?? 'Grooming';
-                final serviceDescription = booking['serviceDescription']?.toString() ?? '';
-                final employeeNotes = booking['employeeNotes']?.toString() ?? '';
-                final image = booking['petImage']?.toString() ?? '';
-                final date = booking['bookingDate'];
-                final price = booking['totalPrice'] ?? 0;
-
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 14),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: _softBorder),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 68,
-                            height: 68,
-                            decoration: BoxDecoration(
-                              color: _peach,
-                              borderRadius: BorderRadius.circular(17),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: image.isNotEmpty
-                                ? Image.network(
-                                    image,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) {
-                                      return const Icon(
-                                        Icons.pets,
-                                        color: _orange,
-                                        size: 32,
-                                      );
-                                    },
-                                  )
-                                : const Icon(
-                                    Icons.pets,
-                                    color: _orange,
-                                    size: 32,
-                                  ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  petName,
-                                  style: const TextStyle(
-                                    color: _brown,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  [petType, petBreed]
-                                      .where((value) => value.isNotEmpty)
-                                      .join(' • '),
-                                  style: const TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                const SizedBox(height: 7),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 9,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFD9F0E4),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: const Text(
-                                    'Completed',
-                                    style: TextStyle(
-                                      color: Color(0xFF1F5C41),
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      const Divider(color: _line, height: 1),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'Grooming Service',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        serviceName,
-                        style: const TextStyle(
-                          color: _brown,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (serviceDescription.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          serviceDescription,
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                      if (employeeNotes.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Employee Notes',
-                          style: TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          employeeNotes,
-                          style: const TextStyle(
-                            color: _brown,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      const Divider(color: _line, height: 1),
-                      const SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            _formatDate(date),
-                            style: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 12,
-                            ),
-                          ),
-                          Text(
-                            _formatPrice(price),
-                            style: const TextStyle(
-                              color: _brown,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                );
-              },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              children: [
+                _buildCalendar(),
+                const SizedBox(height: 22),
+                _buildCategoryFilters(),
+                const SizedBox(height: 24),
+                _buildActivityContent(data),
+              ],
             ),
           );
         },
@@ -1535,61 +1697,28 @@ class _EmptyContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(25),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 30,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: _softBorder),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 84,
-                height: 84,
-                decoration: const BoxDecoration(
-                  color: _peach,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  icon,
-                  color: _orange,
-                  size: 42,
-                ),
+        padding: const EdgeInsets.symmetric(vertical: 25),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: _orange, size: 38),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: _brown,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: _brown,
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 7),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.grey,
-                  fontSize: 13,
-                ),
-              ),
-              if (buttonText != null) ...[
-                const SizedBox(height: 18),
-                ElevatedButton(
-                  onPressed: () {},
-                  child: Text(buttonText!),
-                ),
-              ],
-            ],
-          ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+          ],
         ),
       ),
     );
