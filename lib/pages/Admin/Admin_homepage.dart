@@ -57,8 +57,8 @@ class _AdminHomepageState extends State<AdminHomepage> {
         final List<dynamic> categoryList = categoryData is List
             ? categoryData
             : categoryData is Map
-                ? categoryData['categories'] ?? []
-                : [];
+            ? categoryData['categories'] ?? []
+            : [];
 
         if (!mounted) return;
 
@@ -133,7 +133,8 @@ class _AdminHomepageState extends State<AdminHomepage> {
         if (groomingData is List) {
           groomingList = groomingData;
         } else if (groomingData is Map) {
-          groomingList = groomingData['groomingServices'] ??
+          groomingList =
+              groomingData['groomingServices'] ??
               groomingData['services'] ??
               groomingData['grooming'] ??
               [];
@@ -173,44 +174,46 @@ class _AdminHomepageState extends State<AdminHomepage> {
   }) {
     return Expanded(
       child: Container(
-        height: 138,
+        height: 124,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: cardColor,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(22),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x26754326),
+              blurRadius: 16,
+              offset: Offset(0, 6),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(    
-                  child: Icon(
-                    icon,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-              ],
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(icon, color: Colors.white, size: 20),
             ),
 
             if (isLoading)
-              const SizedBox(
-                height: 30,
-                width: 30,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
+              SizedBox(
+                height: 28,
+                width: 28,
+                child: CircularProgressIndicator(color: orange, strokeWidth: 2),
               )
             else
               Text(
                 total.toString(),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 29,
+                style: TextStyle(
+                  color: brown,
+                  fontSize: 28,
+                  height: 1,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -219,8 +222,8 @@ class _AdminHomepageState extends State<AdminHomepage> {
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: brown.withOpacity(0.7),
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -252,14 +255,11 @@ class _AdminHomepageState extends State<AdminHomepage> {
       return;
     }
 
-    final categoryId = int.tryParse(
-      category['id']?.toString() ?? '',
-    );
+    final categoryId = int.tryParse(category['id']?.toString() ?? '');
 
     if (categoryId == null) return;
 
-    final categoryName =
-        category['name']?.toString() ?? 'Kategori';
+    final categoryName = category['name']?.toString() ?? 'Kategori';
 
     final filteredProducts = products.where((product) {
       final productCategoryId = int.tryParse(
@@ -291,9 +291,7 @@ class _AdminHomepageState extends State<AdminHomepage> {
             CartService.addProduct(selectedProduct);
 
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Product added to cart'),
-              ),
+              const SnackBar(content: Text('Product added to cart')),
             );
           },
         ),
@@ -305,137 +303,158 @@ class _AdminHomepageState extends State<AdminHomepage> {
   void addToCart(Map<String, dynamic> product) {
     CartService.addProduct(product);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Product added to cart'),
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Product added to cart')));
   }
 
   @override
   Widget build(BuildContext context) {
+    final double topInset = MediaQuery.of(context).padding.top;
+
     return Scaffold(
       backgroundColor: background,
       body: SafeArea(
+        top: false,
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [   
+            children: [
               // HEADER ADMIN
-              Container(
-                width: double.infinity,
-                height: 150,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Color(0xFFFF801D),
-                      Color(0xFFFFAD66),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(30),
-                    bottomRight: Radius.circular(30),
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(30),
-                    bottomRight: Radius.circular(30),
-                  ),
-                  child: Stack(
-                    children: [
-                      // DEKORASI LINGKARAN
-                      Positioned(
-                        top: -55,
-                        right: -25,
-                        child: Container(
-                          width: 160,
-                          height: 160,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.13),
-                            shape: BoxShape.circle,
+              Stack(
+                children: [
+                  Container(
+                    width: double.infinity,
+                    height: topInset + 150,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFFFF801D), Color(0xFFFFB27A)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.circular(30),
+                        bottomRight: Radius.circular(30),
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(30),
+                        bottomRight: Radius.circular(30),
+                      ),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: -55,
+                            right: -25,
+                            child: Container(
+                              width: 160,
+                              height: 160,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.15),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
                           ),
-                        ),
+                          Positioned(
+                            bottom: -50,
+                            left: -40,
+                            child: Container(
+                              width: 130,
+                              height: 130,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.10),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: topInset + 10,
+                            right: 78,
+                            child: Icon(
+                              Icons.pets,
+                              size: 66,
+                              color: brown.withOpacity(0.10),
+                            ),
+                          ),
+                          Positioned(
+                            top: topInset + 62,
+                            right: 26,
+                            child: Icon(
+                              Icons.pets,
+                              size: 34,
+                              color: brown.withOpacity(0.08),
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                  ),
 
-                      Positioned(
-                        top: 65,
-                        right: 75,
-                        child: Icon(
-                          Icons.pets,
-                          size: 85,
-                          color: brown.withOpacity(0.10),
-                        ),
-                      ),
-
-                      Positioned(
-                        top: 115,
-                        right: 20,
-                        child: Icon(
-                          Icons.pets,
-                          size: 45,
-                          color: brown.withOpacity(0.08),
-                        ),
-                      ),
-
-                      // HEADER CONTENT
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          16, 12, 20, 25,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            
-                            const Padding(
-                              padding: EdgeInsets.only(left: 4),
-                              child: Text(
-                                'Hai Admin',
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(20, topInset + 14, 20, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                       Transform.translate(
+                          offset: const Offset(-15, 0), // geser ke kiri 10 pixel
+                          child: Row(
+                            children: [
+                              Image.asset(
+                                'assets/Logo.png',
+                                width: 55,
+                                height: 55,
+                                fit: BoxFit.contain,
+                              ),
+                              const SizedBox(width: 4),
+                              const Text(
+                                'Petopia',
                                 style: TextStyle(
-                                  fontSize: 27,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF402719),
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF754326),
                                 ),
                               ),
+                            ],
+                          ),
+                       ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Halo, Admin',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF402719),
+                            letterSpacing: -0.4,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            buildSummaryCard(
+                              title: 'Products in Petopia',
+                              total: products.length,
+                              isLoading: isLoadingProducts,
+                              icon: Icons.inventory_2_outlined,
+                              cardColor: const Color(0xFFFF801D),
+                            ),
+                            const SizedBox(width: 12),
+                            buildSummaryCard(
+                              title: 'Grooming Services',
+                              total: groomingServices.length,
+                              isLoading: isLoadingGrooming,
+                              icon: Icons.pets,
+                              cardColor: brown,
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
 
-
-              const SizedBox(height: 18),
-
-              // ADMIN SUMMARY CARDS
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(
-                  children: [
-                    buildSummaryCard(
-                      title: 'Products in Petopia',
-                      total: products.length,
-                      isLoading: isLoadingProducts,
-                      icon: Icons.inventory_2_outlined,
-                      cardColor: Color(0xFFFFAD66),
-                    ),
-                    const SizedBox(width: 10),
-                    buildSummaryCard(
-                      title: 'Grooming Services',
-                      total: groomingServices.length,
-                      isLoading: isLoadingGrooming,
-                      icon: Icons.pets,
-                      cardColor: Color(0xFFFF801D),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 25),
+              const SizedBox(height: 24),
 
               // CATEGORIES HEADER
               Padding(
@@ -449,25 +468,6 @@ class _AdminHomepageState extends State<AdminHomepage> {
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF754326),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () {},
-                      child: const Row(
-                        children: [
-                          Text(
-                            'View All',
-                            style: TextStyle(
-                              color: Color(0xFFF28C52),
-                              fontSize: 12,
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_right,
-                            color: Color(0xFFF28C52),
-                            size: 18,
-                          ),
-                        ],
                       ),
                     ),
                   ],
@@ -486,97 +486,91 @@ class _AdminHomepageState extends State<AdminHomepage> {
                         ),
                       )
                     : categories.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'Kategori belum tersedia',
-                              style: TextStyle(color: Colors.grey),
-                            ),
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                            ),
-                            scrollDirection: Axis.horizontal,
-                            itemCount: categories.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(width: 10),
-                            itemBuilder: (context, index) {
-                              final category = categories[index];
+                    ? const Center(
+                        child: Text(
+                          'Kategori belum tersedia',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        scrollDirection: Axis.horizontal,
+                        itemCount: categories.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 10),
+                        itemBuilder: (context, index) {
+                          final category = categories[index];
 
-                              final String name =
-                                  category['name']?.toString() ?? '';
+                          final String name =
+                              category['name']?.toString() ?? '';
 
-                              final String imagePath =
-                                  categoryImages[name.toLowerCase()] ?? '';
+                          final String imagePath =
+                              categoryImages[name.toLowerCase()] ?? '';
 
-                              return Material(
-                                color: Colors.transparent,
-                                borderRadius: BorderRadius.circular(35),
-                                child: InkWell(
+                          return Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(35),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(35),
+                              hoverColor: const Color(0xFFFFE1CC),
+                              splashColor: orange.withOpacity(0.15),
+                              highlightColor: const Color(0xFFFFE1CC),
+                              onTap: () {
+                                openCategory(category);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
                                   borderRadius: BorderRadius.circular(35),
-                                  hoverColor: const Color(0xFFFFE1CC),
-                                  splashColor: orange.withOpacity(0.15),
-                                  highlightColor: const Color(0xFFFFE1CC),
-                                  onTap: () {
-                                    openCategory(category);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 7,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(35),
-                                      border: Border.all(
-                                        color: const Color(0xFFEEEEEE),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        ClipOval(
-                                          child: Container(
-                                            width: 43,
-                                            height: 43,
-                                            color: Colors.white,
-                                            child: imagePath.isNotEmpty
-                                                ? Image.asset(
-                                                    imagePath,
-                                                    fit: BoxFit.cover,
-                                                    errorBuilder:
-                                                        (_, __, ___) =>
-                                                            const Icon(
+                                  border: Border.all(
+                                    color: const Color(0xFFEEEEEE),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    ClipOval(
+                                      child: Container(
+                                        width: 43,
+                                        height: 43,
+                                        color: Colors.white,
+                                        child: imagePath.isNotEmpty
+                                            ? Image.asset(
+                                                imagePath,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const Icon(
                                                       Icons.pets,
                                                       color: Color(0xFFF28C52),
                                                     ),
-                                                  )
-                                                : const Icon(
-                                                    Icons.pets,
-                                                    color: Color(0xFFF28C52),
-                                                  ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 12,
-                                          ),
-                                          child: Text(
-                                            name,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                              color: Color(0xFF754326),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
+                                              )
+                                            : const Icon(
+                                                Icons.pets,
+                                                color: Color(0xFFF28C52),
+                                              ),
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(width: 8),
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 12),
+                                      child: Text(
+                                        name,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF754326),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              );
-                            },
-                          ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
               ),
 
               const SizedBox(height: 25),
@@ -599,9 +593,7 @@ class _AdminHomepageState extends State<AdminHomepage> {
               // PRODUCT LIST
               if (isLoadingProducts)
                 const Center(
-                  child: CircularProgressIndicator(
-                    color: Color(0xFFF28C52),
-                  ),
+                  child: CircularProgressIndicator(color: Color(0xFFF28C52)),
                 )
               else if (products.isEmpty)
                 const Center(
@@ -619,22 +611,20 @@ class _AdminHomepageState extends State<AdminHomepage> {
                     itemCount: products.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 15,
-                      childAspectRatio: 0.60,
-                    ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 15,
+                          childAspectRatio: 0.60,
+                        ),
                     itemBuilder: (context, index) {
                       final product = products[index];
 
-                      final String image =
-                          product['image']?.toString() ?? '';
+                      final String image = product['image']?.toString() ?? '';
 
                       final String name =
                           product['name']?.toString() ?? 'Produk';
 
-                      final String price =
-                          formatPrice(product['price'] ?? 0);
+                      final String price = formatPrice(product['price'] ?? 0);
 
                       return InkWell(
                         borderRadius: BorderRadius.circular(16),
@@ -643,9 +633,7 @@ class _AdminHomepageState extends State<AdminHomepage> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: const Color(0xFFEEEEEE),
-                            ),
+                            border: Border.all(color: const Color(0xFFEEEEEE)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -653,8 +641,7 @@ class _AdminHomepageState extends State<AdminHomepage> {
                               // GAMBAR PRODUK
                               Expanded(
                                 child: ClipRRect(
-                                  borderRadius:
-                                      const BorderRadius.vertical(
+                                  borderRadius: const BorderRadius.vertical(
                                     top: Radius.circular(16),
                                   ),
                                   child: SizedBox(
@@ -665,12 +652,12 @@ class _AdminHomepageState extends State<AdminHomepage> {
                                             fit: BoxFit.cover,
                                             errorBuilder: (_, __, ___) =>
                                                 const Center(
-                                              child: Icon(
-                                                Icons.image_not_supported,
-                                                color: Colors.grey,
-                                                size: 35,
-                                              ),
-                                            ),
+                                                  child: Icon(
+                                                    Icons.image_not_supported,
+                                                    color: Colors.grey,
+                                                    size: 35,
+                                                  ),
+                                                ),
                                           )
                                         : const Center(
                                             child: Icon(
@@ -687,8 +674,7 @@ class _AdminHomepageState extends State<AdminHomepage> {
                               Padding(
                                 padding: const EdgeInsets.all(9),
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       name,
@@ -774,9 +760,7 @@ class _AdminHomepageState extends State<AdminHomepage> {
         onPressed: () async {
           final result = await Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => const AddProductPage(),
-            ),
+            MaterialPageRoute(builder: (context) => const AddProductPage()),
           );
 
           if (!mounted) return;
@@ -787,10 +771,7 @@ class _AdminHomepageState extends State<AdminHomepage> {
         },
         backgroundColor: const Color(0xFFF28C52),
         shape: const CircleBorder(),
-        child: const Icon(
-          Icons.add,
-          color: Colors.white,
-        ),
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }

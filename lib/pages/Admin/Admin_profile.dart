@@ -1,6 +1,5 @@
 import 'package:fe/pages/updateprofile.dart';
 import 'package:flutter/material.dart';
-import 'package:fe/pages/adminprofile_admin.dart';
 import '../../services/api.dart';
 
 class AdminProfilePage extends StatefulWidget {
@@ -12,13 +11,19 @@ class AdminProfilePage extends StatefulWidget {
 
 class _AdminProfilePageState extends State<AdminProfilePage> {
   static const Color orange = Color(0xFFF28C52);
+  static const Color darkOrange = Color(0xFF9E4E27);
   static const Color brown = Color(0xFF754326);
-  static const Color cream = Color(0xFFFFFFFF);
+  static const Color peach = Color(0xFFFFE1CC);
+  static const Color softOrange = Color(0xFFFFF0E5);
+  static const Color pageBg = Color(0xFFFFFFFF);
   static const Color border = Color(0xFFF0E3D8);
+  static const Color mutedText = Color(0xFF9A8576);
+  static const Color shadowColor = Color(0x1A754326);
 
   String username = 'Administrator';
   String email = 'admin@petopia.com';
   String profileImage = '';
+  String bio = '';
 
   bool isLoading = true;
 
@@ -28,7 +33,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     loadAdminProfile();
   }
 
-  // AMBIL DATA PROFILE ADMIN
   Future<void> loadAdminProfile() async {
     try {
       final response = await ApiServices.get('/users/profile');
@@ -45,6 +49,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
         username = data['username']?.toString() ?? 'Administrator';
         email = data['email']?.toString() ?? '';
         profileImage = data['image']?.toString() ?? '';
+        bio = data['bio']?.toString() ?? '';
         isLoading = false;
       });
     } catch (e) {
@@ -63,7 +68,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     }
   }
 
-  // BUKA HALAMAN EDIT PROFILE
   Future<void> openEditProfile() async {
     final result = await Navigator.push(
       context,
@@ -73,6 +77,7 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
             'username': username,
             'email': email,
             'image': profileImage,
+            'bio': bio,
           },
         ),
       ),
@@ -87,7 +92,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     }
   }
 
-  // LOGOUT
   Future<void> logout() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -143,7 +147,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     }
   }
 
-  // MENU YANG BELUM TERSEDIA
   void showComingSoon(String title) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -154,14 +157,13 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     );
   }
 
-  // PROFILE IMAGE
   Widget buildProfileImage() {
     if (profileImage.isNotEmpty) {
       return ClipOval(
         child: Image.network(
           profileImage,
-          width: 90,
-          height: 90,
+          width: 92,
+          height: 92,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
             return buildDefaultAvatar();
@@ -173,22 +175,21 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     return buildDefaultAvatar();
   }
 
-  // DEFAULT AVATAR
   Widget buildDefaultAvatar() {
     return Container(
-      width: 90,
-      height: 90,
+      width: 92,
+      height: 92,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: peach,
         shape: BoxShape.circle,
       ),
       child: Text(
         username.isNotEmpty ? username[0].toUpperCase() : 'A',
         style: const TextStyle(
-          fontSize: 35,
+          fontSize: 36,
           fontWeight: FontWeight.bold,
-          color: orange,
+          color: darkOrange,
         ),
       ),
     );
@@ -197,268 +198,122 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: cream,
-      body: SafeArea(
+      backgroundColor: pageBg,
+      body: RefreshIndicator(
+        color: orange,
+        onRefresh: loadAdminProfile,
         child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // PAGE TITLE
-              const Text(
-                'My Profile',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  color: brown,
-                ),
-              ),
-
-              const SizedBox(height: 5),
-
-              const Text(
-                'Manage your administrator account',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.black54,
-                ),
-              ),
-
-              const SizedBox(height: 25),
-
-              // PROFILE HEADER
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFFFDFC9),
-                      Color(0xFFF3B98F),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(22),
-                ),
+              buildHeader(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // PROFILE IMAGE + EDIT BUTTON
-                    GestureDetector(
-                      onTap: openEditProfile,
-                      child: Stack(
-                        children: [
-                          Container(
-                            width: 98,
-                            height: 98,
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                            child: buildProfileImage(),
+                    sectionTitle('Account Details'),
+                    const SizedBox(height: 12),
+                    menuCard([
+                      infoItem(
+                        icon: Icons.mail_outline_rounded,
+                        label: 'Email',
+                        value: email.isEmpty ? '-' : email,
+                      ),
+                      infoItem(
+                        icon: Icons.verified_user_outlined,
+                        label: 'Role',
+                        value: 'Administrator',
+                      ),
+                      infoItem(
+                        icon: Icons.edit_note_rounded,
+                        label: 'Bio',
+                        value: bio.isEmpty ? '-' : bio,
+                        isLast: true,
+                      ),
+                    ]),
+                    const SizedBox(height: 28),
+                    sectionTitle('Account Settings'),
+                    const SizedBox(height: 12),
+                    menuCard([
+                      menuItem(
+                        icon: Icons.lock_outline,
+                        title: 'Change Password',
+                        subtitle: 'Update your account password',
+                        onTap: () => showComingSoon('Change Password'),
+                      ),
+                      menuItem(
+                        icon: Icons.shield_outlined,
+                        title: 'Privacy & Security',
+                        subtitle: 'Manage your account security',
+                        onTap: () => showComingSoon('Privacy & Security'),
+                        isLast: true,
+                      ),
+                    ]),
+                    const SizedBox(height: 28),
+                    sectionTitle('Support & Information'),
+                    const SizedBox(height: 12),
+                    menuCard([
+                      menuItem(
+                        icon: Icons.pets_outlined,
+                        title: 'About Petopia',
+                        subtitle: 'Learn more about Petopia',
+                        onTap: () => showComingSoon('About Petopia'),
+                      ),
+                      menuItem(
+                        icon: Icons.help_outline,
+                        title: 'Help Center',
+                        subtitle: 'Get help and support',
+                        onTap: () => showComingSoon('Help Center'),
+                      ),
+                      menuItem(
+                        icon: Icons.description_outlined,
+                        title: 'Terms & Conditions',
+                        subtitle: 'Read our terms and conditions',
+                        onTap: () => showComingSoon('Terms & Conditions'),
+                        isLast: true,
+                      ),
+                    ]),
+                    const SizedBox(height: 28),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: OutlinedButton.icon(
+                        onPressed: logout,
+                        icon: const Icon(Icons.logout_rounded, size: 20),
+                        label: const Text(
+                          'Logout',
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.bold,
                           ),
-
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child: Container(
-                              width: 29,
-                              height: 29,
-                              decoration: const BoxDecoration(
-                                color: brown,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.edit,
-                                size: 15,
-                                color: Colors.white,
-                              ),
-                            ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.red.shade600,
+                          backgroundColor: Colors.white,
+                          side: BorderSide(color: Colors.red.shade200),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
                           ),
-                        ],
+                        ),
                       ),
                     ),
-
-                    const SizedBox(height: 14),
-
-                    // USERNAME
-                    isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              color: brown,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : Text(
-                            username,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800,
-                              color: brown,
-                            ),
-                          ),
-
-                    const SizedBox(height: 5),
-
-                    // EMAIL
-                    Text(
-                      email,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: brown,
-                      ),
-                    ),
-
-                    const SizedBox(height: 13),
-
-                    // EDIT PROFILE BUTTON
-                    InkWell(
-                      onTap: openEditProfile,
-                      borderRadius: BorderRadius.circular(30),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.75),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.edit,
-                              size: 12,
-                              color: brown,
-                            ),
-                            SizedBox(width: 6),
-                            Text(
-                              'Edit profile',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: brown,
-                                letterSpacing: 0.6,
-                              ),
-                            ),
-                          ],
+                    const SizedBox(height: 22),
+                    const Center(
+                      child: Text(
+                        'PETOPIA • ADMIN PANEL',
+                        style: TextStyle(
+                          fontSize: 10,
+                          letterSpacing: 1,
+                          color: Colors.black38,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ],
-                ),
-              ),
-
-              const SizedBox(height: 25),
-
-              // ACCOUNT SETTINGS
-              _sectionTitle('Account Settings'),
-
-              const SizedBox(height: 12),
-
-              _menuCard([
-                _menuItem(
-                  icon: Icons.lock_outline,
-                  title: 'Change Password',
-                  subtitle: 'Update your account password',
-                  onTap: () => showComingSoon('Change Password'),
-                ),
-                _menuItem(
-                  icon: Icons.notifications_none,
-                  title: 'Notifications',
-                  subtitle: 'Manage notification preferences',
-                  onTap: () => showComingSoon('Notifications'),
-                ),
-                _menuItem(
-                  icon: Icons.shield_outlined,
-                  title: 'Privacy & Security',
-                  subtitle: 'Manage your account security',
-                  onTap: () => showComingSoon('Privacy & Security'),
-                  isLast: true,
-                ),
-              ]),
-
-              const SizedBox(height: 25),
-
-              // SUPPORT
-              _sectionTitle('Support & Information'),
-
-              const SizedBox(height: 12),
-
-              _menuCard([
-                _menuItem(
-                  icon: Icons.pets_outlined,
-                  title: 'About Petopia',
-                  subtitle: 'Learn more about Petopia',
-                  onTap: () => showComingSoon('About Petopia'),
-                ),
-                _menuItem(
-                  icon: Icons.help_outline,
-                  title: 'Help Center',
-                  subtitle: 'Get help and support',
-                  onTap: () => showComingSoon('Help Center'),
-                ),
-                _menuItem(
-                  icon: Icons.description_outlined,
-                  title: 'Terms & Conditions',
-                  subtitle: 'Read our terms and conditions',
-                  onTap: () => showComingSoon('Terms & Conditions'),
-                  isLast: true,
-                ),
-              ]),
-
-              const SizedBox(height: 25),
-
-              // LOGOUT BUTTON
-              SizedBox(
-                width: double.infinity,
-                height: 53,
-                child: OutlinedButton(
-                  onPressed: logout,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red.shade600,
-                    side: BorderSide(
-                      color: Colors.red.shade200,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                  ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.logout, size: 19),
-                      SizedBox(width: 9),
-                      Text(
-                        'Logout',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              const Center(
-                child: Text(
-                  'PETOPIA • ADMIN PANEL',
-                  style: TextStyle(
-                    fontSize: 10,
-                    letterSpacing: 1,
-                    color: Colors.black38,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
               ),
             ],
@@ -468,32 +323,341 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     );
   }
 
-  // SECTION TITLE
-  Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        color: brown,
+  Widget buildHeader() {
+    final double topInset = MediaQuery.of(context).padding.top;
+    final double coverHeight = topInset + 128;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: coverHeight + 50,
+          child: Stack(
+            children: [
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: coverHeight,
+                child: buildCover(),
+              ),
+              Positioned(
+                left: 20,
+                bottom: 0,
+                child: buildAvatar(),
+              ),
+              Positioned(
+                right: 20,
+                bottom: 6,
+                child: buildEditButton(),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 28,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: orange,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(
+                          username,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: brown,
+                            letterSpacing: -0.4,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                email,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13, color: mutedText),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: peach,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(width: 6),
+                    Text(
+                      'Administrator',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: darkOrange,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget buildCover() {
+    return Container(
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+        gradient: LinearGradient(
+          colors: [Color(0xFFFFB27A), orange],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: 22,
+            top: MediaQuery.of(context).padding.top + 14,
+            child: Transform.rotate(
+              angle: 0.35,
+              child: const Icon(
+                Icons.pets,
+                size: 66,
+                color: Color(0x40FFFFFF),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 96,
+            bottom: 14,
+            child: Transform.rotate(
+              angle: -0.3,
+              child: const Icon(
+                Icons.pets,
+                size: 32,
+                color: Color(0x33FFFFFF),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 118,
+            top: MediaQuery.of(context).padding.top + 24,
+            child: Transform.rotate(
+              angle: 0.2,
+              child: const Icon(
+                Icons.pets,
+                size: 24,
+                color: Color(0x2EFFFFFF),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  // MENU CARD
-  Widget _menuCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: border),
+  Widget buildAvatar() {
+    return GestureDetector(
+      onTap: openEditProfile,
+      child: SizedBox(
+        width: 100,
+        height: 100,
+        child: Stack(
+          children: [
+            Container(
+              width: 100,
+              height: 100,
+              padding: const EdgeInsets.all(4),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: shadowColor,
+                    blurRadius: 14,
+                    offset: Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: buildProfileImage(),
+            ),
+            Positioned(
+              right: 0,
+              bottom: 2,
+              child: Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: orange,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2.5),
+                ),
+                child: const Icon(
+                  Icons.camera_alt_outlined,
+                  size: 14,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget buildEditButton() {
+    return Material(
+      color: softOrange,
+      shape: const StadiumBorder(
+        side: BorderSide(color: Color(0xFFF5D3BC)),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: openEditProfile,
+        child: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.edit_outlined, size: 15, color: darkOrange),
+              SizedBox(width: 6),
+              Text(
+                'Edit profile',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.bold,
+                  color: darkOrange,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget sectionTitle(String title) {
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 18,
+          decoration: BoxDecoration(
+            color: orange,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: brown,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget menuCard(List<Widget> children) {
+    return Material(
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: border),
       ),
       child: Column(children: children),
     );
   }
 
-  // MENU ITEM
-  Widget _menuItem({
+  Widget iconCircle(IconData icon) {
+    return Container(
+      width: 42,
+      height: 42,
+      decoration: const BoxDecoration(
+        color: softOrange,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, color: orange, size: 21),
+    );
+  }
+
+  Widget rowDivider() {
+    return const Padding(
+      padding: EdgeInsets.only(left: 73),
+      child: Divider(height: 1, color: border),
+    );
+  }
+
+  Widget infoItem({
+    required IconData icon,
+    required String label,
+    required String value,
+    bool isLast = false,
+  }) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              iconCircle(icon),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: mutedText,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      value,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: brown,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (!isLast) rowDivider(),
+      ],
+    );
+  }
+
+  Widget menuItem({
     required IconData icon,
     required String title,
     required String subtitle,
@@ -504,30 +668,12 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
       children: [
         InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(15),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 15,
-              vertical: 14,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF0E5),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: orange,
-                    size: 21,
-                  ),
-                ),
-
-                const SizedBox(width: 13),
-
+                iconCircle(icon),
+                const SizedBox(width: 15),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -535,41 +681,32 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
                       Text(
                         title,
                         style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                           color: brown,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         subtitle,
                         style: const TextStyle(
-                          fontSize: 11,
-                          color: Colors.black54,
+                          fontSize: 11.5,
+                          color: mutedText,
                         ),
                       ),
                     ],
                   ),
                 ),
-
                 const Icon(
-                  Icons.chevron_right,
-                  color: Colors.black38,
-                  size: 22,
+                  Icons.chevron_right_rounded,
+                  color: mutedText,
+                  size: 24,
                 ),
               ],
             ),
           ),
         ),
-
-        if (!isLast)
-          const Padding(
-            padding: EdgeInsets.only(left: 68),
-            child: Divider(
-              height: 1,
-              color: border,
-            ),
-          ),
+        if (!isLast) rowDivider(),
       ],
     );
   }

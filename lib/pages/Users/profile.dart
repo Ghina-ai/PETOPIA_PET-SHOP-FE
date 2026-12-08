@@ -13,10 +13,8 @@ const Color _pageBg = Color.fromARGB(255, 255, 255, 255);
 const Color _gradientTop = Color(0xFFFFB27A);
 const Color _red = Color(0xFFD32F2F);
 
-const Color _purple = Color(0xFF8054B5);
-const Color _purpleBorder = Color(0xFFC9B5E8);
-const Color _inactiveBorder = Color(0xFFEAEAEA);
-const Color _inactiveText = Color(0xFF929292);
+const String _coverImage = 'assets/profile_cover.jpeg';
+const double _coverHeight = 220;
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -30,12 +28,20 @@ class _ProfilePageState extends State<ProfilePage> {
   late Future<List<Map<String, dynamic>>> petsFuture;
   late Future<int> activityCountFuture;
 
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
     userFuture = ApiServices.getProfile();
     petsFuture = getMyPets();
     activityCountFuture = getActivityCount();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   Future<List<Map<String, dynamic>>> getMyPets() async {
@@ -198,18 +204,51 @@ class _ProfilePageState extends State<ProfilePage> {
       backgroundColor: const Color.fromARGB(255, 255, 255, 255),
       body: Stack(
         children: [
-          Container(
-            height: 300,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  _gradientTop,
-                  Color.fromARGB(255, 253, 251, 250),
-                  Color.fromARGB(255, 255, 255, 255),
+          AnimatedBuilder(
+            animation: _scrollController,
+            builder: (context, child) {
+              final offset = _scrollController.hasClients
+                  ? _scrollController.offset
+                  : 0.0;
+
+              return Positioned(
+                top: -offset,
+                left: 0,
+                right: 0,
+                child: child!,
+              );
+            },
+            child: SizedBox(
+              height: _coverHeight,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    _coverImage,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => 
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [_gradientTop, Color(0xFFFFE9DA)],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00FFFFFF), Color(0xFFFFFFFF)],
+                        stops: [0.22, 0.62],
+                      ),
+                    ),
+                  ),
                 ],
-                stops: [0.0, 0.55, 1.0],
               ),
             ),
           ),
@@ -250,10 +289,11 @@ class _ProfilePageState extends State<ProfilePage> {
                   color: _orange,
                   onRefresh: _refreshAll,
                   child: ListView(
+                    controller: _scrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
                     children: [
-                      const SizedBox(height: 46),
+                      const SizedBox(height: 96),
                       _buildHeaderCard(user),
                       const SizedBox(height: 46),
                       _sectionTitle('Personal Information'),

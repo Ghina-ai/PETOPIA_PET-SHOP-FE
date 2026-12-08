@@ -48,7 +48,6 @@ class _MainNavigationState extends State<MainNavigation> {
         return const [
           AdminHomepage(),
           AdminGroomingPage(),
-          NavigationPlaceholder(title: 'Tambah Grooming'),
           AdminProfilePage(),
         ];
 
@@ -86,11 +85,6 @@ class _MainNavigationState extends State<MainNavigation> {
           SalomonBottomBarItem(
             icon: const Icon(Icons.pets_outlined),
             title: const Text('Grooming'),
-            selectedColor: primaryColor,
-          ),
-          SalomonBottomBarItem(
-            icon: const Icon(Icons.add_circle_outline),
-            title: const Text('Tambah'),
             selectedColor: primaryColor,
           ),
           SalomonBottomBarItem(

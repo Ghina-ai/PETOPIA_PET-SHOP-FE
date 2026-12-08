@@ -87,6 +87,8 @@ flutter:
     - assets/category/Lovely Pets.jpg
     - assets/grooming/download__72_-removebg-preview.png
     - assets/Login-Regis.png
+    - assets/Logo.png
+    - assets/profile_cover.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

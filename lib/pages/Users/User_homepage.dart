@@ -74,8 +74,8 @@ class _UserHomepageState extends State<UserHomepage> {
         final List<dynamic> categoryList = categoryData is List
             ? categoryData
             : categoryData is Map
-                ? categoryData['categories'] ?? []
-                : [];
+            ? categoryData['categories'] ?? []
+            : [];
 
         if (!mounted) return;
 
@@ -155,14 +155,11 @@ class _UserHomepageState extends State<UserHomepage> {
       return;
     }
 
-    final categoryId = int.tryParse(
-      category['id']?.toString() ?? '',
-    );
+    final categoryId = int.tryParse(category['id']?.toString() ?? '');
 
     if (categoryId == null) return;
 
-    final categoryName =
-        category['name']?.toString() ?? 'Kategori';
+    final categoryName = category['name']?.toString() ?? 'Kategori';
 
     final selectedProducts = products.where((product) {
       final productCategoryId = int.tryParse(
@@ -193,9 +190,7 @@ class _UserHomepageState extends State<UserHomepage> {
             CartService.addProduct(selectedProduct);
 
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Product added to cart'),
-              ),
+              const SnackBar(content: Text('Product added to cart')),
             );
           },
         ),
@@ -206,11 +201,9 @@ class _UserHomepageState extends State<UserHomepage> {
   void addToCart(Map<String, dynamic> product) {
     CartService.addProduct(product);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Product added to cart'),
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Product added to cart')));
   }
 
   @override
@@ -284,13 +277,44 @@ class _UserHomepageState extends State<UserHomepage> {
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              30, 50, 20, 32,
-                            ),
+                            padding: const EdgeInsets.fromLTRB(25, 18, 20, 32),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const SizedBox(height: 20),
+                                Transform.translate(
+                                  offset: const Offset(-15, 0), // geser ke kiri 10 pixel
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Image.asset(
+                                        'assets/Logo.png',
+                                        width: 55,
+                                        height: 55,
+                                        fit: BoxFit.contain,
+                                        errorBuilder:
+                                            (context, error, stackTrace) {
+                                              return const Icon(
+                                                Icons.pets,
+                                                size: 35,
+                                                color: Color(0xFF754326),
+                                              );
+                                            },
+                                      ),
+                                      const SizedBox(width: 3),
+                                      const Text(
+                                        'Petopia',
+                                        style: TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF754326),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                const SizedBox(height: 35),
+
                                 Transform.translate(
                                   offset: const Offset(0, -20),
                                   child: Column(
@@ -332,10 +356,7 @@ class _UserHomepageState extends State<UserHomepage> {
                     bottom: -24,
                     child: Container(
                       height: 48,
-                      padding: const EdgeInsets.only(
-                        left: 16,
-                        right: 6,
-                      ),
+                      padding: const EdgeInsets.only(left: 16, right: 6),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(30),
@@ -444,97 +465,91 @@ class _UserHomepageState extends State<UserHomepage> {
                         ),
                       )
                     : categories.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'Kategori belum tersedia',
-                              style: TextStyle(color: Colors.grey),
-                            ),
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                            ),
-                            scrollDirection: Axis.horizontal,
-                            itemCount: categories.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(width: 10),
-                            itemBuilder: (context, index) {
-                              final category = categories[index];
+                    ? const Center(
+                        child: Text(
+                          'Kategori belum tersedia',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        scrollDirection: Axis.horizontal,
+                        itemCount: categories.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 10),
+                        itemBuilder: (context, index) {
+                          final category = categories[index];
 
-                              final String name =
-                                  category['name']?.toString() ?? '';
+                          final String name =
+                              category['name']?.toString() ?? '';
 
-                              final String imagePath =
-                                  categoryImages[name.toLowerCase()] ?? '';
+                          final String imagePath =
+                              categoryImages[name.toLowerCase()] ?? '';
 
-                              return Material(
-                                color: Colors.transparent,
-                                borderRadius: BorderRadius.circular(35),
-                                child: InkWell(
+                          return Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(35),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(35),
+                              hoverColor: const Color(0xFFFFE1CC),
+                              splashColor: orange.withOpacity(0.15),
+                              highlightColor: const Color(0xFFFFE1CC),
+                              onTap: () {
+                                openCategory(category);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
                                   borderRadius: BorderRadius.circular(35),
-                                  hoverColor: const Color(0xFFFFE1CC),
-                                  splashColor: orange.withOpacity(0.15),
-                                  highlightColor: const Color(0xFFFFE1CC),
-                                  onTap: () {
-                                    openCategory(category);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 7,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(35),
-                                      border: Border.all(
-                                        color: const Color(0xFFEEEEEE),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        ClipOval(
-                                          child: Container(
-                                            width: 43,
-                                            height: 43,
-                                            color: Colors.white,
-                                            child: imagePath.isNotEmpty
-                                                ? Image.asset(
-                                                    imagePath,
-                                                    fit: BoxFit.cover,
-                                                    errorBuilder:
-                                                        (_, __, ___) =>
-                                                            const Icon(
+                                  border: Border.all(
+                                    color: const Color(0xFFEEEEEE),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    ClipOval(
+                                      child: Container(
+                                        width: 43,
+                                        height: 43,
+                                        color: Colors.white,
+                                        child: imagePath.isNotEmpty
+                                            ? Image.asset(
+                                                imagePath,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const Icon(
                                                       Icons.pets,
                                                       color: Color(0xFFF28C52),
                                                     ),
-                                                  )
-                                                : const Icon(
-                                                    Icons.pets,
-                                                    color: Color(0xFFF28C52),
-                                                  ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 12,
-                                          ),
-                                          child: Text(
-                                            name,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                              color: Color(0xFF754326),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
+                                              )
+                                            : const Icon(
+                                                Icons.pets,
+                                                color: Color(0xFFF28C52),
+                                              ),
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(width: 8),
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 12),
+                                      child: Text(
+                                        name,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF754326),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              );
-                            },
-                          ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
               ),
 
               const SizedBox(height: 25),
@@ -584,11 +599,11 @@ class _UserHomepageState extends State<UserHomepage> {
                         itemCount: filteredProducts.length,
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 15,
-                          childAspectRatio: 0.60,
-                        ),
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 15,
+                              childAspectRatio: 0.60,
+                            ),
                         itemBuilder: (context, index) {
                           final product = filteredProducts[index];
 
@@ -598,8 +613,9 @@ class _UserHomepageState extends State<UserHomepage> {
                           final String name =
                               product['name']?.toString() ?? 'Produk';
 
-                          final String price =
-                              formatPrice(product['price'] ?? 0);
+                          final String price = formatPrice(
+                            product['price'] ?? 0,
+                          );
 
                           return InkWell(
                             borderRadius: BorderRadius.circular(16),
@@ -617,8 +633,7 @@ class _UserHomepageState extends State<UserHomepage> {
                                 children: [
                                   Expanded(
                                     child: ClipRRect(
-                                      borderRadius:
-                                          const BorderRadius.vertical(
+                                      borderRadius: const BorderRadius.vertical(
                                         top: Radius.circular(16),
                                       ),
                                       child: SizedBox(
@@ -629,12 +644,13 @@ class _UserHomepageState extends State<UserHomepage> {
                                                 fit: BoxFit.cover,
                                                 errorBuilder: (_, __, ___) =>
                                                     const Center(
-                                                  child: Icon(
-                                                    Icons.image_not_supported,
-                                                    color: Colors.grey,
-                                                    size: 35,
-                                                  ),
-                                                ),
+                                                      child: Icon(
+                                                        Icons
+                                                            .image_not_supported,
+                                                        color: Colors.grey,
+                                                        size: 35,
+                                                      ),
+                                                    ),
                                               )
                                             : const Center(
                                                 child: Icon(
@@ -699,14 +715,14 @@ class _UserHomepageState extends State<UserHomepage> {
                                               child: Container(
                                                 width: 34,
                                                 height: 34,
-                                                decoration:
-                                                    const BoxDecoration(
+                                                decoration: const BoxDecoration(
                                                   color: Color(0xFFF28C52),
                                                   shape: BoxShape.circle,
                                                 ),
                                                 child: const Center(
                                                   child: Icon(
-                                                    Icons.shopping_cart_outlined,
+                                                    Icons
+                                                        .shopping_cart_outlined,
                                                     color: Colors.white,
                                                     size: 16,
                                                   ),

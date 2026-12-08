@@ -85,20 +85,17 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
   List<Map<String, dynamic>> get filteredBookings {
     return bookings.where((booking) {
       return booking['status']?.toString() == selectedTab;
-    }).toList()
-      ..sort((a, b) {
-        final dateA = DateTime.tryParse(
-              a['bookingDate']?.toString() ?? '',
-            ) ??
-            DateTime(2000);
+    }).toList()..sort((a, b) {
+      final dateA =
+          DateTime.tryParse(a['bookingDate']?.toString() ?? '') ??
+          DateTime(2000);
 
-        final dateB = DateTime.tryParse(
-              b['bookingDate']?.toString() ?? '',
-            ) ??
-            DateTime(2000);
+      final dateB =
+          DateTime.tryParse(b['bookingDate']?.toString() ?? '') ??
+          DateTime(2000);
 
-        return dateA.compareTo(dateB);
-      });
+      return dateA.compareTo(dateB);
+    });
   }
 
   DateTime parseDate(dynamic value) {
@@ -108,8 +105,18 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
 
   String formatDate(DateTime date) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
 
     return '${date.day} ${months[date.month - 1]} ${date.year}';
@@ -144,12 +151,9 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
     try {
       final id = booking['id'];
 
-      final response = await ApiServices.patch(
-        '/booking/$id/employee-status',
-        {
-          'status': 'processing',
-        },
-      );
+      final response = await ApiServices.patch('/booking/$id/employee-status', {
+        'status': 'processing',
+      });
 
       if (response is! Map) {
         throw Exception('Invalid server response');
@@ -201,9 +205,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
       isScrollControlled: true,
       backgroundColor: cream,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(26),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       builder: (context) {
         final isAssigned = booking['status'] == 'confirmed';
@@ -238,7 +240,8 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
                   const SizedBox(height: 18),
 
                   Center(
-                    child: booking['serviceImage'] != null &&
+                    child:
+                        booking['serviceImage'] != null &&
                             booking['serviceImage'].toString().isNotEmpty
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(18),
@@ -247,7 +250,8 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
                               height: 145,
                               width: double.infinity,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => servicePlaceholder(),
+                              errorBuilder: (_, __, ___) =>
+                                  servicePlaceholder(),
                             ),
                           )
                         : servicePlaceholder(),
@@ -284,11 +288,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
                     'Date',
                     formatDate(date),
                   ),
-                  detailRow(
-                    Icons.access_time,
-                    'Time',
-                    formatTime(date),
-                  ),
+                  detailRow(Icons.access_time, 'Time', formatTime(date)),
                   detailRow(
                     Icons.payments_outlined,
                     'Price',
@@ -361,11 +361,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
         color: const Color(0xFFFFE6D5),
         borderRadius: BorderRadius.circular(18),
       ),
-      child: const Icon(
-        Icons.pets,
-        size: 60,
-        color: orange,
-      ),
+      child: const Icon(Icons.pets, size: 60, color: orange),
     );
   }
 
@@ -381,10 +377,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
             width: 112,
             child: Text(
               label,
-              style: const TextStyle(
-                color: Colors.black54,
-                fontSize: 13,
-              ),
+              style: const TextStyle(color: Colors.black54, fontSize: 13),
             ),
           ),
           const Text(':  '),
@@ -419,9 +412,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
             if (isLoading)
               const SliverFillRemaining(
                 hasScrollBody: false,
-                child: Center(
-                  child: CircularProgressIndicator(color: orange),
-                ),
+                child: Center(child: CircularProgressIndicator(color: orange)),
               )
             else if (filteredBookings.isEmpty)
               SliverFillRemaining(
@@ -432,18 +423,15 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final booking = filteredBookings[index];
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final booking = filteredBookings[index];
 
-                      return buildTimelineItem(
-                        booking,
-                        index,
-                        index == filteredBookings.length - 1,
-                      );
-                    },
-                    childCount: filteredBookings.length,
-                  ),
+                    return buildTimelineItem(
+                      booking,
+                      index,
+                      index == filteredBookings.length - 1,
+                    );
+                  }, childCount: filteredBookings.length),
                 ),
               ),
           ],
@@ -454,7 +442,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
 
   Widget buildHeader() {
     return Container(
-      height: 178,
+      height: 195,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [Color(0xFFFF801D), Color(0xFFFFAD66)],
@@ -486,75 +474,80 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
               ),
             ),
             Positioned(
-              top: 72,
+              top: 85,
               right: 70,
-              child: Icon(
-                Icons.pets,
-                size: 85,
-                color: brown.withOpacity(0.10),
-              ),
+              child: Icon(Icons.pets, size: 85, color: brown.withOpacity(0.10)),
             ),
             Positioned(
-              top: 118,
+              top: 130,
               right: 20,
-              child: Icon(
-                Icons.pets,
-                size: 45,
-                color: brown.withOpacity(0.08),
-              ),
+              child: Icon(Icons.pets, size: 45, color: brown.withOpacity(0.08)),
             ),
+
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 38, 20, 20),
-              child: Row(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 15),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  
+                 Transform.translate(
+                   offset: const Offset(-15, 0), // geser ke kiri 10 pixel
+                   child:  Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          'Hello, $employeeName',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w600,
-                            color: textDark,
-                          ),
+                        Image.asset(
+                          'assets/Logo.png',
+                          width: 55,
+                          height: 55,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Icon(Icons.pets, size: 32, color: brown);
+                          },
                         ),
-                        const SizedBox(height: 7),
+                        const SizedBox(width: 4),
                         const Text(
-                          'My Tasks',
+                          'Petopia',
                           style: TextStyle(
-                            fontSize: 31,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 21,
+                            fontWeight: FontWeight.bold,
                             color: textDark,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        const Text(
-                          'Manage your grooming tasks today',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: brown,
                           ),
                         ),
                       ],
                     ),
+                 ),
+
+                  const SizedBox(height: 12),
+
+                  // GREETING
+                  Text(
+                    'Hello, $employeeName',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: textDark,
+                    ),
                   ),
-                  Container(
-                    height: 45,
-                    width: 45,
-                    decoration: BoxDecoration(
-                      color: cream.withOpacity(0.9),
-                      shape: BoxShape.circle,
+
+                  const SizedBox(height: 3),
+
+                  const Text(
+                    'My Tasks',
+                    style: TextStyle(
+                      fontSize: 29,
+                      fontWeight: FontWeight.w800,
+                      color: textDark,
+                      letterSpacing: -0.5,
                     ),
-                    child: const Icon(
-                      Icons.person_outline,
-                      color: darkOrange,
-                      size: 27,
-                    ),
+                  ),
+
+                  const SizedBox(height: 2),
+
+                  const Text(
+                    'Manage your grooming tasks today',
+                    style: TextStyle(fontSize: 12, color: brown),
                   ),
                 ],
               ),
@@ -565,26 +558,18 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
     );
   }
 
-  
   Widget buildTabs() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 5),
       child: Row(
         children: [
-          Expanded(
-            child: tabButton('confirmed', 'Assigned'),
-          ),
-          Expanded(
-            child: tabButton('processing', 'In Progress'),
-          ),
-          Expanded(
-            child: tabButton('completed', 'History'),
-          ),
+          Expanded(child: tabButton('confirmed', 'Assigned')),
+          Expanded(child: tabButton('processing', 'In Progress')),
+          Expanded(child: tabButton('completed', 'History')),
         ],
       ),
     );
   }
-  
 
   Widget tabButton(String value, String title) {
     final active = selectedTab == value;
@@ -601,9 +586,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: active
-                  ? const Color(0xFFFF7A24)
-                  : Colors.transparent,
+              color: active ? const Color(0xFFFF7A24) : Colors.transparent,
               width: 2,
             ),
           ),
@@ -611,19 +594,14 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
         child: Text(
           title,
           style: TextStyle(
-            color: active
-                ? const Color(0xFFFF7A24)
-                : const Color(0xFF999999),
+            color: active ? const Color(0xFFFF7A24) : const Color(0xFF999999),
             fontSize: 13,
-            fontWeight: active
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontWeight: active ? FontWeight.w600 : FontWeight.normal,
           ),
         ),
       ),
     );
   }
-
 
   Widget buildSectionTitle() {
     String title;
@@ -652,10 +630,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
           const Spacer(),
           Text(
             '${filteredBookings.length} bookings',
-            style: const TextStyle(
-              color: Colors.black45,
-              fontSize: 11,
-            ),
+            style: const TextStyle(color: Colors.black45, fontSize: 11),
           ),
         ],
       ),
@@ -676,19 +651,15 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
                 color: Color(0xFFFFEBDD),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.pets_outlined,
-                size: 48,
-                color: orange,
-              ),
+              child: const Icon(Icons.pets_outlined, size: 48, color: orange),
             ),
             const SizedBox(height: 18),
             Text(
               selectedTab == 'confirmed'
                   ? 'No Assigned Tasks Yet'
                   : selectedTab == 'processing'
-                      ? 'No Grooming in Progress'
-                      : 'No Grooming History Yet',
+                  ? 'No Grooming in Progress'
+                  : 'No Grooming History Yet',
               style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
@@ -740,10 +711,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
                 const SizedBox(height: 4),
                 Text(
                   formatDate(date),
-                  style: const TextStyle(
-                    color: Colors.black54,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: Colors.black54, fontSize: 11),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -809,16 +777,14 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
         final result = await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => DetailTugasKaryawan(
-              booking: booking,
-            ),
+            builder: (context) => DetailTugasKaryawan(booking: booking),
           ),
         );
 
         if (result == true) {
           await loadData();
         }
-      },      
+      },
       borderRadius: BorderRadius.circular(17),
       child: Container(
         padding: const EdgeInsets.all(12),
@@ -857,8 +823,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    booking['serviceName']?.toString() ??
-                        'Grooming Service',
+                    booking['serviceName']?.toString() ?? 'Grooming Service',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -883,10 +848,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
                     'Owner: ${booking['ownerName'] ?? '-'}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.black54,
-                    ),
+                    style: const TextStyle(fontSize: 11, color: Colors.black54),
                   ),
                   const SizedBox(height: 10),
                   Container(
@@ -898,22 +860,22 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
                       color: isAssigned
                           ? const Color(0xFFFFEBDD)
                           : isCompleted
-                              ? const Color(0xFFEAF3E9)
-                              : const Color(0xFFEAF3F8),
+                          ? const Color(0xFFEAF3E9)
+                          : const Color(0xFFEAF3F8),
                       borderRadius: BorderRadius.circular(15),
                     ),
                     child: Text(
                       isAssigned
                           ? 'Assigned'
                           : isCompleted
-                              ? 'Completed'
-                              : 'In Progress',
+                          ? 'Completed'
+                          : 'In Progress',
                       style: TextStyle(
                         color: isAssigned
                             ? darkOrange
                             : isCompleted
-                                ? const Color(0xFF548052)
-                                : const Color(0xFF477A9B),
+                            ? const Color(0xFF548052)
+                            : const Color(0xFF477A9B),
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -936,11 +898,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
         color: const Color(0xFFFFEBDD),
         borderRadius: BorderRadius.circular(13),
       ),
-      child: const Icon(
-        Icons.spa_outlined,
-        color: orange,
-        size: 29,
-      ),
+      child: const Icon(Icons.spa_outlined, color: orange, size: 29),
     );
   }
 
@@ -952,11 +910,7 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
         color: const Color(0xFFFFEBDD),
         borderRadius: BorderRadius.circular(13),
       ),
-      child: const Icon(
-        Icons.pets,
-        color: orange,
-        size: 29,
-      ),
+      child: const Icon(Icons.pets, color: orange, size: 29),
     );
   }
 }
