@@ -5,7 +5,6 @@ import 'package:fe/pages/Karyawan/Karyawan_profile.dart';
 import 'package:fe/pages/Users/User_homepage.dart';
 import 'package:fe/pages/Users/cart.dart';
 import 'package:fe/pages/Users/grooming.dart';
-import 'package:fe/pages/Users/pets.dart';
 import 'package:fe/pages/Users/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -61,7 +60,6 @@ class _MainNavigationState extends State<MainNavigation> {
         return const [
           UserHomepage(),
           GroomingPage(),
-          TambahHewanPage(),
           CartPage(),
           ProfilePage(),       
         ];
