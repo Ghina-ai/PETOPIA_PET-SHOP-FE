@@ -6,7 +6,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiServices {
-  static const String _baseUrl = "https://3zp10c66-5000.asse.devtunnels.ms/api/v1";
+  static const String _baseUrl = "https://petopia-pet-shop-be-xl33.vercel.app/api/v1";
   static const String _tokenKey = "token-flutter";
 
   // MENYIMPAN TOKEN

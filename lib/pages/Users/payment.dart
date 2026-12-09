@@ -160,7 +160,7 @@ class _PaymentPageState extends State<PaymentPage> {
         config: MidtransConfig(
           clientKey: 'SB-Mid-client-jh3EKohmrwCxJTQ7',
           merchantBaseUrl:
-              'https://3zp10c66-5000.asse.devtunnels.ms/api/v1/',
+              'https://petopia-pet-shop-be-xl33.vercel.app/api/v1/',
           enableLog: true,
         ),
       );
