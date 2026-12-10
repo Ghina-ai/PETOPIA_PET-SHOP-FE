@@ -122,6 +122,7 @@ class _AdminGroomingPageState extends State<AdminGroomingPage> {
 
       final bookingResponse = results[0];
       final paymentResponse = results[1];
+      
 
       if (bookingResponse is! Map ||
           bookingResponse['success'] != true) {
@@ -164,7 +165,8 @@ class _AdminGroomingPageState extends State<AdminGroomingPage> {
 
   DateTime? parseDate(dynamic value) {
     if (value == null) return null;
-    return DateTime.tryParse(value.toString())?.toLocal();
+
+    return DateTime.tryParse(value.toString());
   }
 
   bool isSameMonth(DateTime? date, DateTime month) {

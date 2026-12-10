@@ -26,6 +26,7 @@ class _PaymentPageState extends State<PaymentPage> {
   MidtransSDK? _midtrans;
 
   bool isLoading = false;
+  bool _isMidtransReady = false;
   bool _isCheckingPayment = false;
   bool _successNavigated = false;
   String selectedPayment = 'dp';
@@ -144,11 +145,10 @@ class _PaymentPageState extends State<PaymentPage> {
     )}';
   }
 
-  @override
+ @override
   void initState() {
     super.initState();
 
-    // Midtrans SDK digunakan pada Android/iOS.
     if (!kIsWeb) {
       initMidtrans();
     }
@@ -156,7 +156,7 @@ class _PaymentPageState extends State<PaymentPage> {
 
   Future<void> initMidtrans() async {
     try {
-      _midtrans = await MidtransSDK.init(
+      final sdk = await MidtransSDK.init(
         config: MidtransConfig(
           clientKey: 'SB-Mid-client-jh3EKohmrwCxJTQ7',
           merchantBaseUrl:
@@ -165,21 +165,40 @@ class _PaymentPageState extends State<PaymentPage> {
         ),
       );
 
-      _midtrans?.setTransactionFinishedCallback((result) {
-        debugPrint('MIDTRANS RESULT: ${result.status}');
+      if (!mounted) {
+        sdk.removeTransactionFinishedCallback();
+        return;
+      }
 
+      sdk.setTransactionFinishedCallback((result) {
         if (!mounted) return;
+
         _checkPaymentStatus();
       });
+
+      setState(() {
+        _midtrans = sdk;
+        _isMidtransReady = true;
+      });
     } catch (e) {
-      debugPrint('MIDTRANS INIT ERROR: $e');
+      if (!mounted) return;
+
+      setState(() {
+        _isMidtransReady = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Midtrans gagal diinisialisasi.'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
   Future<void> processPayment() async {
     if (isLoading) return;
 
-    // SDK Midtrans tidak mendukung Flutter Web.
     if (kIsWeb) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -191,35 +210,45 @@ class _PaymentPageState extends State<PaymentPage> {
       return;
     }
 
-    if (_midtrans == null) {
+    if (!_isMidtransReady || _midtrans == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Midtrans belum berhasil diinisialisasi.'),
+          content: Text('Midtrans masih belum siap.'),
         ),
       );
       return;
     }
 
-    setState(() => isLoading = true);
+    setState(() {
+      isLoading = true;
+    });
 
     try {
       final response = selectedPayment == 'dp'
           ? await ApiServices.createPaymentDP(widget.bookingId)
           : await ApiServices.createPaymentFull(widget.bookingId);
 
+      if (response['success'] != true) {
+        throw Exception(
+          response['message'] ?? 'Gagal membuat transaksi pembayaran.',
+        );
+      }
+
       final data = response['data'];
 
-      if (data == null || data['snapToken'] == null) {
-        throw Exception('Snap Token tidak ditemukan');
+      if (data is! Map || data['snapToken'] == null) {
+        throw Exception('Snap Token tidak ditemukan dari server.');
+      }
+
+      final snapToken = data['snapToken'].toString();
+
+      if (snapToken.isEmpty) {
+        throw Exception('Snap Token kosong.');
       }
 
       await _midtrans!.startPaymentUiFlow(
-        token: data['snapToken'].toString(),
+        token: snapToken,
       );
-
-      if (mounted) {
-        await _checkPaymentStatus();
-      }
     } catch (e) {
       if (!mounted) return;
 
@@ -231,7 +260,9 @@ class _PaymentPageState extends State<PaymentPage> {
       );
     } finally {
       if (mounted) {
-        setState(() => isLoading = false);
+        setState(() {
+          isLoading = false;
+        });
       }
     }
   }
@@ -395,8 +426,10 @@ class _PaymentPageState extends State<PaymentPage> {
               width: double.infinity,
               height: 55,
               child: ElevatedButton(
-                onPressed: isLoading ? null : processPayment,
-                style: ElevatedButton.styleFrom(
+              onPressed: (isLoading || !_isMidtransReady)
+                  ? null
+                  : processPayment,              
+                  style: ElevatedButton.styleFrom(
                   backgroundColor: orange,
                   foregroundColor: Colors.white,
                   disabledBackgroundColor: orange.withOpacity(0.6),

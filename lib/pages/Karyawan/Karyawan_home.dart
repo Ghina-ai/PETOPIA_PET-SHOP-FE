@@ -85,21 +85,17 @@ class _KaryawanHomepageState extends State<KaryawanHomepage> {
   List<Map<String, dynamic>> get filteredBookings {
     return bookings.where((booking) {
       return booking['status']?.toString() == selectedTab;
-    }).toList()..sort((a, b) {
-      final dateA =
-          DateTime.tryParse(a['bookingDate']?.toString() ?? '') ??
-          DateTime(2000);
+    }).toList()
+      ..sort((a, b) {
+        final dateA = parseDate(a['bookingDate']);
+        final dateB = parseDate(b['bookingDate']);
 
-      final dateB =
-          DateTime.tryParse(b['bookingDate']?.toString() ?? '') ??
-          DateTime(2000);
-
-      return dateA.compareTo(dateB);
-    });
+        return dateA.compareTo(dateB);
+      });
   }
 
   DateTime parseDate(dynamic value) {
-    return DateTime.tryParse(value?.toString() ?? '')?.toLocal() ??
+    return DateTime.tryParse(value?.toString() ?? '') ??
         DateTime.now();
   }
 

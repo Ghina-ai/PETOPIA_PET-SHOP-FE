@@ -5,10 +5,7 @@ import 'package:midtrans_sdk/midtrans_sdk.dart';
 class CheckoutPage extends StatefulWidget {
   final List<Map<String, dynamic>> selectedProducts;
 
-  const CheckoutPage({
-    super.key,
-    required this.selectedProducts,
-  });
+  const CheckoutPage({super.key, required this.selectedProducts});
 
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
@@ -19,10 +16,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
   static const Color brown = Color(0xFF754326);
   static const Color cream = Color(0xFFFFFAF6);
 
-  final TextEditingController addressController =
-      TextEditingController();
+  final TextEditingController addressController = TextEditingController();
 
   MidtransSDK? _midtrans;
+  Future<void>? _midtransInitFuture;
 
   bool isPaying = false;
   bool _isCheckingPayment = false;
@@ -35,8 +32,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
     for (final item in widget.selectedProducts) {
       final price = num.tryParse(item['price'].toString()) ?? 0;
-      final quantity =
-          int.tryParse(item['quantity'].toString()) ?? 1;
+      final quantity = int.tryParse(item['quantity'].toString()) ?? 1;
 
       total += price.toInt() * quantity;
     }
@@ -47,16 +43,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
   String formatPrice(dynamic price) {
     final value = num.tryParse(price.toString()) ?? 0;
 
-    return 'Rp ${value.toInt().toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (match) => '${match[1]}.',
-    )}';
+    return 'Rp ${value.toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (match) => '${match[1]}.')}';
   }
 
   String getCategory(Map<String, dynamic> item) {
-    final category = item['categoryName'] ??
-        item['categoryTitle'] ??
-        item['category'];
+    final category =
+        item['categoryName'] ?? item['categoryTitle'] ?? item['category'];
 
     if (category is Map) {
       return category['title']?.toString() ??
@@ -87,13 +79,26 @@ class _CheckoutPageState extends State<CheckoutPage> {
     initMidtrans();
   }
 
-  Future<void> initMidtrans() async {
+  Future<void> initMidtrans() {
+    if (_midtrans != null) {
+      return Future.value();
+    }
+
+    if (_midtransInitFuture != null) {
+      return _midtransInitFuture!;
+    }
+
+    _midtransInitFuture = _initializeMidtrans();
+    return _midtransInitFuture!;
+  }
+
+  Future<void> _initializeMidtrans() async {
     try {
       _midtrans = await MidtransSDK.init(
         config: MidtransConfig(
           clientKey: 'SB-Mid-client-jh3EKohmrwCxJTQ7',
           merchantBaseUrl:
-              'https://3zp10c66-5000.asse.devtunnels.ms/api/v1/',
+              'https://petopia-pet-shop-be-xl33.vercel.app/api/v1/',
           enableLog: true,
         ),
       );
@@ -109,8 +114,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
           _checkPaymentStatus(orderId);
         }
       });
+
+      debugPrint('PRODUCT MIDTRANS INIT SUCCESS');
     } catch (e) {
       debugPrint('MIDTRANS INIT ERROR: $e');
+
+      _midtrans = null;
+      _midtransInitFuture = null;
     }
   }
 
@@ -126,11 +136,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
 
     if (widget.selectedProducts.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Your order is empty'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Your order is empty')));
       return;
     }
 
@@ -161,16 +169,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
           snapToken.isEmpty ||
           orderId == null ||
           orderId.isEmpty) {
-        throw Exception(
-          'Snap Token atau Order ID tidak ditemukan',
-        );
+        throw Exception('Snap Token atau Order ID tidak ditemukan');
       }
 
       _currentOrderId = orderId;
 
-      await _midtrans!.startPaymentUiFlow(
-        token: snapToken,
-      );
+      await _midtrans!.startPaymentUiFlow(token: snapToken);
 
       if (!mounted) return;
 
@@ -205,11 +209,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
         if (!mounted || _successNavigated) return;
 
         try {
-          final order =
-              await ApiServices.getProductOrderStatus(orderId);
+          final order = await ApiServices.getProductOrderStatus(orderId);
 
-          final status =
-              order['paymentStatus']?.toString().toLowerCase();
+          final status = order['paymentStatus']?.toString().toLowerCase();
 
           debugPrint('PRODUCT ORDER DATA: $order');
 
@@ -218,12 +220,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
             _successNavigated = true;
 
-            Navigator.pushReplacement(
+            final result = await Navigator.push<bool>(
               context,
               MaterialPageRoute(
                 builder: (_) => const PaymentSuccessPage(),
               ),
             );
+
+            if (!mounted) return;
+
+            if (result == true) {
+              Navigator.pop(context, true);
+            }
 
             return;
           }
@@ -233,9 +241,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text(
-                  'Payment failed or expired. Please try again.',
-                ),
+                content: Text('Payment failed or expired. Please try again.'),
                 backgroundColor: Colors.red,
               ),
             );
@@ -246,9 +252,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           debugPrint('CHECK ORDER STATUS ERROR: $e');
         }
 
-        await Future.delayed(
-          const Duration(seconds: 2),
-        );
+        await Future.delayed(const Duration(seconds: 2));
       }
 
       if (!mounted || _successNavigated) return;
@@ -329,10 +333,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           controller: addressController,
                           maxLines: 3,
                           minLines: 2,
-                          style: const TextStyle(
-                            color: brown,
-                            fontSize: 13,
-                          ),
+                          style: const TextStyle(color: brown, fontSize: 13),
                           decoration: const InputDecoration(
                             hintText: 'Enter your complete address',
                             hintStyle: TextStyle(
@@ -350,11 +351,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 ],
               ),
             ),
-            const Divider(
-              height: 1,
-              thickness: 7,
-              color: Color(0xFFF5F2EF),
-            ),
+            const Divider(height: 1, thickness: 7, color: Color(0xFFF5F2EF)),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
               child: Row(
@@ -370,10 +367,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   const Spacer(),
                   Text(
                     '${widget.selectedProducts.length} item',
-                    style: const TextStyle(
-                      color: Colors.black45,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: Colors.black45, fontSize: 12),
                   ),
                 ],
               ),
@@ -381,10 +375,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               itemCount: widget.selectedProducts.length,
               separatorBuilder: (_, __) => const Divider(
                 height: 22,
@@ -397,7 +388,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 final image = item['image']?.toString() ?? '';
                 final name = item['name']?.toString() ?? 'Product';
                 final price = num.tryParse(item['price'].toString()) ?? 0;
-                final quantity =  int.tryParse(item['quantity'].toString()) ?? 1;
+                final quantity = int.tryParse(item['quantity'].toString()) ?? 1;
 
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,11 +479,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 );
               },
             ),
-            const Divider(
-              height: 1,
-              thickness: 7,
-              color: Color(0xFFF5F2EF),
-            ),
+            const Divider(height: 1, thickness: 7, color: Color(0xFFF5F2EF)),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
               child: Column(
@@ -546,22 +533,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           ],
                         ),
                       ),
-                      const Icon(
-                        Icons.check_circle,
-                        color: orange,
-                        size: 20,
-                      ),
+                      const Icon(Icons.check_circle, color: orange, size: 20),
                     ],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 15),
-            const Divider(
-              height: 1,
-              thickness: 7,
-              color: Color(0xFFF5F2EF),
-            ),
+            const Divider(height: 1, thickness: 7, color: Color(0xFFF5F2EF)),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
               child: Column(
@@ -583,10 +562,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     'Calculated later',
                     valueColor: Colors.black45,
                   ),
-                  const Divider(
-                    height: 25,
-                    color: Color(0xFFEFEAE6),
-                  ),
+                  const Divider(height: 25, color: Color(0xFFEFEAE6)),
                   priceRow(
                     'Total Payment',
                     formatPrice(subtotal),
@@ -595,10 +571,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   const SizedBox(height: 8),
                   const Text(
                     '* Shipping cost will be confirmed before payment.',
-                    style: TextStyle(
-                      color: Colors.black45,
-                      fontSize: 10,
-                    ),
+                    style: TextStyle(color: Colors.black45, fontSize: 10),
                   ),
                 ],
               ),
@@ -697,8 +670,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           style: TextStyle(
             color: isTotal ? brown : Colors.black54,
             fontSize: isTotal ? 13 : 12,
-            fontWeight:
-                isTotal ? FontWeight.bold : FontWeight.normal,
+            fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
           ),
         ),
         Text(
@@ -706,8 +678,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           style: TextStyle(
             color: valueColor ?? (isTotal ? orange : brown),
             fontSize: isTotal ? 15 : 12,
-            fontWeight:
-                isTotal ? FontWeight.bold : FontWeight.w500,
+            fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
           ),
         ),
       ],
@@ -719,11 +690,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       width: 82,
       height: 82,
       color: const Color(0xFFFFF0E5),
-      child: const Icon(
-        Icons.pets,
-        color: orange,
-        size: 32,
-      ),
+      child: const Icon(Icons.pets, color: orange, size: 32),
     );
   }
 }
@@ -796,9 +763,7 @@ class PaymentSuccessPage extends StatelessWidget {
                     ),
                     child: const Text(
                       'Back to Cart',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
